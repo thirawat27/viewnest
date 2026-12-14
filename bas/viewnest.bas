@@ -14,8 +14,9 @@
 ' ViewApp starts a webnest server and opens the browser. The loop says what is
 ' on the page, the way a formkit loop says what is in a window: a widget
 ' gives back its value, changed or not. A click or a change in the browser
-' is sent to the program, the loop runs, and the page shows the new state.
-' There is no HTML, JavaScript or event handler to write.
+' is sent to the program over a WebSocket, the loop runs, and every page
+' that is open shows the new state. There is no HTML, JavaScript or event
+' handler to write.
 '
 ' Written in QBNex BASIC only, on top of webnest. Text is UTF-8.
 '
@@ -37,6 +38,12 @@ DIM SHARED vngChanged AS LONG, vngEntered AS LONG
 DIM SHARED vngDepth AS LONG, vngCloser(1 TO 32) AS STRING
 DIM SHARED vngTurns AS LONG
 
+' where the drawn page goes: 0 the answer to a request, 1 the socket of the
+' event (and, when vngShare, the other pages), 2 only the socket vngTarget,
+' 3 every page. vngSocks holds the ids of the open pages: "3,5,"
+DIM SHARED vngMode AS LONG, vngTarget AS LONG, vngShare AS LONG, vngSocks AS STRING
+DIM SHARED vngUpdate AS LONG, vngLastDraw AS DOUBLE
+
 vngTheme = "light"
 vngWidth = 760
 
@@ -49,7 +56,9 @@ vngWidth = 760
 SUB ViewApp (title AS STRING, OPTIONAL port AS LONG = 8080, OPTIONAL openBrowser AS LONG = -1)
     WebQuiet
     Web port
+    WebSocketRoute "/_vn/ws"
     vngOpen = -1: vngStopping = 0: vngPort = port: vngTitle = title: vngPhase = 0
+    vngSocks = "": vngUpdate = 0: vngLastDraw = TIMER(.001)
     PRINT "viewnest: " + ViewUrl$
     IF openBrowser AND ENVIRON$("VIEWNEST_NO_BROWSER") = "" THEN vnOpenBrowser ViewUrl$
 END SUB
@@ -66,7 +75,7 @@ END FUNCTION
 
 ' Like ViewOpen but never waits: -1 when the loop has to run now, else 0.
 FUNCTION ViewPoll%
-    DIM k AS STRING
+    DIM m AS STRING
     ViewPoll% = 0
     vnFinish
     IF vngPhase = 1 THEN ' the event is taken: now the turn that draws
@@ -76,18 +85,34 @@ FUNCTION ViewPoll%
     END IF
     vngPhase = 0
     IF NOT vngOpen THEN EXIT FUNCTION
+    vngEvId = "": vngEvKind = "": vngEvVal = ""
+    vngFull = 0: vngMode = 0: vngShare = 0: vngTarget = 0
+    ' ViewUpdate or ViewRefresh: a turn drawn for every open page
+    IF vngSocks <> "" AND NOT vngStopping THEN
+        IF vngUpdate OR (vngRefresh > 0 AND vnSince# >= vngRefresh) THEN
+            vngPhase = 2: vngMode = 3: vnBegin
+            ViewPoll% = -1: EXIT FUNCTION
+        END IF
+    END IF
     IF NOT WebPoll THEN
-        IF vngStopping THEN vngOpen = 0: vngStopping = 0
+        IF vngStopping THEN vngOpen = 0: vngStopping = 0: vngSocks = ""
         EXIT FUNCTION
     END IF
-    vngEvId = "": vngEvKind = "": vngEvVal = ""
-    IF Route("GET", "/") THEN
+    IF SocketOpened("/_vn/ws") THEN
+        ' a page (new, or back after its socket dropped) gets the view as it is now
+        vnAddSock SocketId
+        vngPhase = 2: vngMode = 2: vngTarget = SocketId
+    ELSEIF SocketMessage("/_vn/ws") THEN
+        m = SocketText
+        vngMode = 1: vngTarget = SocketId
+        vnTakeEvent vnField$(m, "e"), vnField$(m, "k"), vnField$(m, "v")
+    ELSEIF SocketClosed("/_vn/ws") THEN
+        vnDropSock SocketId
+        EXIT FUNCTION
+    ELSEIF Route("GET", "/") THEN
         vngPhase = 2: vngFull = -1
     ELSEIF Route("POST", "/_vn/event") THEN
-        vngEvId = FormField("e"): k = FormField("k"): vngEvVal = FormField("v")
-        vngEvKind = k
-        vngFull = 0
-        IF k = "click" OR k = "set" OR k = "enter" THEN vngPhase = 1 ELSE vngPhase = 2
+        vnTakeEvent FormField("e"), FormField("k"), FormField("v")
     END IF
     IF vngPhase THEN vnBegin
     ViewPoll% = -1
@@ -108,8 +133,20 @@ END SUB
 ' Closes the view at once.
 SUB ViewClose
     WebClose
-    vngOpen = 0: vngPhase = 0
+    vngOpen = 0: vngPhase = 0: vngSocks = ""
 END SUB
+
+' Draws the view again for every open page as soon as the loop runs, for
+' values the program changed by itself (work done between turns of a
+' ViewPoll loop, a download that moved on). A page needs no click to see it.
+SUB ViewUpdate
+    vngUpdate = -1
+END SUB
+
+' How many pages are open (connected over their WebSocket).
+FUNCTION ViewPages&
+    ViewPages& = SocketCount("/_vn/ws")
+END FUNCTION
 
 ' The address of the view: http://localhost:8080/
 FUNCTION ViewUrl$
@@ -131,8 +168,9 @@ SUB ViewWidth (pixels AS LONG)
     vngWidth = pixels
 END SUB
 
-' The page asks for a new turn every so many seconds, for values that change
-' by themselves (a clock, a progress bar). 0 stops it.
+' A new turn every so many seconds while nothing else draws the view, sent
+' to every open page, for values that change by themselves (a clock, a
+' progress bar). 0 stops it.
 SUB ViewRefresh (seconds AS DOUBLE)
     vngRefresh = seconds
 END SUB
@@ -424,18 +462,92 @@ SUB vnBegin
 END SUB
 
 ' After the turn that drew the page: the answer.
+' Over the socket a message is "r" (the answer to that page's own event) or
+' "p" (pushed), a line end, then the HTML inside <main>.
 SUB vnFinish
-    DIM body AS STRING
+    DIM body AS STRING, toasts AS STRING, lf AS STRING
     IF vngPhase <> 2 THEN EXIT SUB
     DO WHILE vngDepth > 0
         ViewEnd
     LOOP
-    body = "<div id='vn-meta' hidden data-title='" + HtmlText(vngTitle) + "' data-theme='" + HtmlText(vngTheme) + "' data-refresh='" + vnNum$(vngRefresh) + "' data-width='" + LTRIM$(STR$(vngWidth)) + "'></div>" + CHR$(10) + vngHtml + vngToasts
-    vngToasts = ""
-    SetHeader "Cache-Control", "no-store"
-    IF vngFull THEN ReplyHtml vnPage$(body) ELSE ReplyHtml body
+    lf = CHR$(10)
+    body = "<div id='vn-meta' hidden data-title='" + HtmlText(vngTitle) + "' data-theme='" + HtmlText(vngTheme) + "' data-refresh='" + vnNum$(vngRefresh) + "' data-width='" + LTRIM$(STR$(vngWidth)) + "'></div>" + lf + vngHtml
+    toasts = vngToasts: vngToasts = ""
+    IF vngFull THEN
+        SetHeader "Cache-Control", "no-store"
+        ReplyHtml vnPage$(body + toasts)
+    ELSE
+        SELECT CASE vngMode
+            CASE 0
+                SetHeader "Cache-Control", "no-store"
+                ReplyHtml body + toasts
+                IF vngShare THEN vnSendAll "p" + lf + body, 0
+            CASE 1
+                SocketSend vngTarget, "r" + lf + body + toasts
+                IF vngShare THEN vnSendAll "p" + lf + body, vngTarget
+            CASE 2
+                SocketSend vngTarget, "p" + lf + body + toasts
+            CASE 3
+                vnSendAll "p" + lf + body + toasts, 0
+        END SELECT
+        IF vngMode = 3 OR vngShare THEN vngUpdate = 0: vngLastDraw = TIMER(.001)
+    END IF
     vngPhase = 0
 END SUB
+
+' An event of a page: a click, a change or Enter is taken in a turn of its
+' own and the view drawn for every page; anything else (a refresh) is drawn.
+SUB vnTakeEvent (id AS STRING, kind AS STRING, value AS STRING)
+    vngEvId = id: vngEvKind = kind: vngEvVal = value
+    IF kind = "click" OR kind = "set" OR kind = "enter" THEN
+        vngPhase = 1: vngShare = -1
+    ELSE
+        vngPhase = 2
+    END IF
+END SUB
+
+' A field of an event as a page sends it: e=...&k=...&v=...
+FUNCTION vnField$ (msg AS STRING, fieldName AS STRING)
+    DIM s AS STRING, p AS LONG, q AS LONG
+    vnField$ = ""
+    s = "&" + msg + "&"
+    p = INSTR(s, "&" + fieldName + "=")
+    IF p = 0 THEN EXIT FUNCTION
+    p = p + LEN(fieldName) + 2
+    q = INSTR(p, s, "&")
+    vnField$ = UrlDecode(MID$(s, p, q - p))
+END FUNCTION
+
+SUB vnAddSock (id AS LONG)
+    vngSocks = vngSocks + LTRIM$(STR$(id)) + ","
+END SUB
+
+SUB vnDropSock (id AS LONG)
+    DIM p AS LONG, k AS STRING
+    k = LTRIM$(STR$(id)) + ","
+    p = INSTR("," + vngSocks, "," + k)
+    IF p THEN vngSocks = LEFT$(vngSocks, p - 1) + MID$(vngSocks, p + LEN(k))
+END SUB
+
+' A message to every open page but the socket except (0 none).
+SUB vnSendAll (msg AS STRING, except AS LONG)
+    DIM p AS LONG, q AS LONG, id AS LONG
+    p = 1
+    DO WHILE p <= LEN(vngSocks)
+        q = INSTR(p, vngSocks, ",")
+        id = VAL(MID$(vngSocks, p, q - p))
+        IF id <> except THEN SocketSend id, msg
+        p = q + 1
+    LOOP
+END SUB
+
+' Seconds since every page was last drawn.
+FUNCTION vnSince#
+    DIM d AS DOUBLE
+    d = TIMER(.001) - vngLastDraw
+    IF d < 0 THEN d = d + 86400
+    vnSince# = d
+END FUNCTION
 
 SUB vnPut (html AS STRING)
     IF vngPhase = 2 THEN vngHtml = vngHtml + html + CHR$(10)
@@ -580,17 +692,27 @@ END FUNCTION
 
 FUNCTION vnScript$
     DIM s AS STRING
-    s = "(function(){var root=document.getElementById('vn-root'),box=document.getElementById('vn-toasts'),q=[],busy=false,typing={},tick=null;"
+    ' out: the widgets of the events sent whose answer has not come, in order
+    s = "(function(){var root=document.getElementById('vn-root'),box=document.getElementById('vn-toasts'),q=[],busy=false,typing={},out=[],tick=null,ws=null,live=false,wait=500;"
     s = s + "function meta(){var m=document.getElementById('vn-meta');if(!m)return;if(m.dataset.title)document.title=m.dataset.title;"
     s = s + "document.documentElement.dataset.theme=m.dataset.theme||'light';root.style.maxWidth=(m.dataset.width||760)+'px';"
-    s = s + "var r=+m.dataset.refresh||0;if(tick){clearInterval(tick);tick=null}if(r>0)tick=setInterval(function(){if(!busy&&!q.length&&!Object.keys(typing).length)send('','tick','')},r*1000);"
+    s = s + "var r=+m.dataset.refresh||0;if(tick){clearInterval(tick);tick=null}if(r>0)tick=setInterval(function(){if(!live&&!busy&&!q.length&&!Object.keys(typing).length)send('','tick','')},r*1000);"
     s = s + "root.querySelectorAll('.vn-toast').forEach(function(t){box.appendChild(t);setTimeout(function(){t.classList.add('vn-gone');setTimeout(function(){t.remove()},400)},3000)})}"
-    s = s + "function send(id,k,v){q.push('e='+encodeURIComponent(id)+'&k='+k+'&v='+encodeURIComponent(v));pump()}"
+    s = s + "function online(on){document.documentElement.classList.toggle('vn-offline',!on)}"
+    ' an event goes over the WebSocket; while there is none, as a POST
+    s = s + "function send(id,k,v){var m='e='+encodeURIComponent(id)+'&k='+k+'&v='+encodeURIComponent(v);out.push(k=='set'||k=='enter'?id:'');"
+    s = s + "if(live&&!busy&&!q.length)ws.send(m);else{q.push(m);pump()}}"
     s = s + "function pump(){if(busy||!q.length)return;busy=true;fetch('/_vn/event',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:q.shift()})"
-    s = s + ".then(function(r){if(!r.ok)throw r;document.documentElement.classList.remove('vn-offline');return r.text()}).then(apply)"
-    s = s + ".catch(function(){document.documentElement.classList.add('vn-offline')}).then(function(){busy=false;pump()})}"
-    s = s + "function apply(h){var a=document.activeElement,fid='',v,s,e,keep=false;"
-    s = s + "if(a&&a.id&&root.contains(a)){fid=a.id;if(a.tagName=='INPUT'||a.tagName=='TEXTAREA'){keep=!!typing[a.dataset.id];v=a.value;try{s=a.selectionStart;e=a.selectionEnd}catch(x){}}}"
+    s = s + ".then(function(r){if(!r.ok)throw r;online(true);return r.text()}).then(function(h){apply(h,true)})"
+    s = s + ".catch(function(){out.shift();if(!live)online(false)}).then(function(){busy=false;pump()})}"
+    ' the socket: "r" or "p", a line end, the HTML; it comes back when it drops
+    s = s + "function connect(){if(!window.WebSocket)return;var c;try{c=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/_vn/ws')}catch(x){return}ws=c;"
+    s = s + "c.onopen=function(){live=true;wait=500;online(true)};"
+    s = s + "c.onmessage=function(ev){var d=String(ev.data),n=d.indexOf('\n');if(n>0)apply(d.slice(n+1),d.slice(0,n)=='r')};"
+    s = s + "c.onclose=function(){if(ws!==c)return;var was=live;live=false;ws=null;if(was)out=[];if(!busy&&!q.length)send('','tick','');setTimeout(connect,wait);wait=Math.min(wait*2,5000)}}"
+    ' a text box keeps what is typed in it until the program has had it
+    s = s + "function apply(h,mine){if(mine)out.shift();var a=document.activeElement,fid='',v,s,e,keep=false;"
+    s = s + "if(a&&a.id&&root.contains(a)){fid=a.id;if(a.tagName=='INPUT'||a.tagName=='TEXTAREA'){keep=!!typing[a.dataset.id]||out.indexOf(a.dataset.id)>=0;v=a.value;try{s=a.selectionStart;e=a.selectionEnd}catch(x){}}}"
     s = s + "root.innerHTML=h;meta();if(fid){var n=document.getElementById(fid);if(n){if(keep)n.value=v;n.focus();try{if(s!=null)n.setSelectionRange(s,e)}catch(x){}}}}"
     s = s + "function val(t){return t.type=='checkbox'?(t.checked?'1':'0'):t.value}"
     s = s + "function texty(t){return t.tagName=='TEXTAREA'||(t.tagName=='INPUT'&&['checkbox','radio','range','color','date','time'].indexOf(t.type)<0)}"
@@ -604,6 +726,6 @@ FUNCTION vnScript$
     s = s + "if(texty(t)){if(typing[id]){clearTimeout(typing[id].t);delete typing[id];send(id,'set',t.value)}return}send(id,'set',val(t))});"
     s = s + "root.addEventListener('keydown',function(ev){var t=ev.target;if(ev.key=='Enter'&&t.tagName=='INPUT'&&t.dataset&&t.dataset.k=='set'&&texty(t)){"
     s = s + "var id=t.dataset.id;if(typing[id]){clearTimeout(typing[id].t);delete typing[id]}ev.preventDefault();send(id,'enter',t.value)}});"
-    s = s + "meta()})();"
+    s = s + "meta();connect()})();"
     vnScript$ = s
 END FUNCTION

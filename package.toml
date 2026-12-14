@@ -1,6 +1,6 @@
 [package]
 name = "viewnest"
-version = "0.1.0"
+version = "0.2.0"
 description = "Apps whose screen is a web page and whose logic is BASIC: buttons, inputs, choices, lists, tables, progress bars and messages that update live in the browser, on top of webnest"
 license = "MIT"
 repository = "https://github.com/thirawat27/viewnest"
@@ -13,4 +13,4 @@ abi = 1
 viewnest = "bas/viewnest.bas"
 
 [dependencies]
-webnest = "^0.1.0"
+webnest = "^0.2.0"

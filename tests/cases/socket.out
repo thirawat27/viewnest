@@ -1,0 +1,65 @@
+== a opens: p
++ <div id='vn-meta' hidden data-title='Sockets' data-theme='light' data-refresh='0' data-width='760'></div>
++ <button class='vn-btn' id='vn1' data-id='b:Add' data-k='click'>Add</button>
++ <p>count 0</p>
++ <label class='vn-field'><span>Name</span><input type='text' id='vn2' data-id='i:Name' data-k='set' value=''></label>
++ <button class='vn-btn' id='vn3' data-id='b:Bump' data-k='click'>Bump</button>
++ <p>bumped 0</p>
++ <button class='vn-btn' id='vn4' data-id='b:Refresh on' data-k='click'>Refresh on</button>
++ <button class='vn-btn' id='vn5' data-id='b:Refresh off' data-k='click'>Refresh off</button>
++ <p>pages 1</p>
++ <button class='vn-btn' id='vn6' data-id='b:Stop' data-k='click'>Stop</button>
+== b opens: p
++ <div id='vn-meta' hidden data-title='Sockets' data-theme='light' data-refresh='0' data-width='760'></div>
++ <button class='vn-btn' id='vn1' data-id='b:Add' data-k='click'>Add</button>
++ <p>count 0</p>
++ <label class='vn-field'><span>Name</span><input type='text' id='vn2' data-id='i:Name' data-k='set' value=''></label>
++ <button class='vn-btn' id='vn3' data-id='b:Bump' data-k='click'>Bump</button>
++ <p>bumped 0</p>
++ <button class='vn-btn' id='vn4' data-id='b:Refresh on' data-k='click'>Refresh on</button>
++ <button class='vn-btn' id='vn5' data-id='b:Refresh off' data-k='click'>Refresh off</button>
++ <p>pages 2</p>
++ <button class='vn-btn' id='vn6' data-id='b:Stop' data-k='click'>Stop</button>
+== a clicks Add: r
++ <p>count 1</p>
++ <p>pages 2</p>
++ <div class='vn-toast vn-ok'>added</div>
+== b sees it: p
++ <p>count 1</p>
+== b types a name: r
++ <label class='vn-field'><span>Name</span><input type='text' id='vn2' data-id='i:Name' data-k='set' value='Bo ไทย &amp; co'></label>
+== a sees it: p
++ <label class='vn-field'><span>Name</span><input type='text' id='vn2' data-id='i:Name' data-k='set' value='Bo ไทย &amp; co'></label>
+== a clicks Bump: r
+== b sees the click: p
+== a gets the ViewUpdate: p
++ <p>bumped 1</p>
+== b gets the ViewUpdate: p
++ <p>bumped 1</p>
+== a asks for a refresh: r
+== b gets nothing: yes
+== a POST of the event: HTTP/1.1 200 OK
+== a sees it: p
++ <p>count 2</p>
+== b sees it: p
++ <p>count 2</p>
+== a sends what is not an event: r
+== a socket of the program's own: echo hi
+== a turns the refresh on: r
++ <div id='vn-meta' hidden data-title='Sockets' data-theme='light' data-refresh='0.2' data-width='760'></div>
+== b sees it: p
++ <div id='vn-meta' hidden data-title='Sockets' data-theme='light' data-refresh='0.2' data-width='760'></div>
+== refreshes pushed to b in 1.5 s: 3 or more
+== a turns the refresh off: r
+== then quiet:-1 -1 
+== b has gone; a clicks Add: r
++ <p>count 3</p>
++ <p>pages 1</p>
++ <div class='vn-toast vn-ok'>added</div>
+== a clicks Stop: r
+== a closed: 1001 
+== the view printed:
+[name Bo ไทย & co]
+[stop]
+[open after stop: 0]
+[end]

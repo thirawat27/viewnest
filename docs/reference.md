@@ -11,27 +11,41 @@ by `|`. Names that start with `vn` are the module's own and may change. viewnest
 | `ViewApp title$, [port], [openBrowser]` | starts webnest on `port` (8080) and opens the browser at `ViewUrl` (`start`, `open` or `xdg-open`). `openBrowser` 0, or the environment variable `VIEWNEST_NO_BROWSER`, only prints the address. Request lines are not printed (`WebQuiet`) |
 | `ViewOpen` | waits for the next turn: -1, or 0 after `ViewStop` |
 | `ViewPoll` | -1 when a turn is there now, else 0 at once |
-| `ViewTurn` | -1 in a turn of the page; 0 in a turn for another request (see Routes) |
+| `ViewTurn` | -1 in a turn of the page; 0 in a turn for another request or another WebSocket (see Routes) |
 | `ViewStop` | the app ends after this turn |
 | `ViewClose` | the app ends now |
 | `ViewUrl` | `http://localhost:8080/` |
 | `ViewTitle title$` | the title of the browser tab |
 | `ViewTheme theme$` | `light` (default) or `dark` |
 | `ViewWidth pixels` | the widest the page gets (760) |
-| `ViewRefresh seconds` | the page asks for a turn that often while nothing else happens; 0 stops it |
+| `ViewRefresh seconds` | a turn that often while nothing else draws for every page, sent to every open page; 0 stops it. A page without a WebSocket asks for it itself |
+| `ViewUpdate` | a turn for every open page as soon as the loop runs (the next `ViewPoll` or `ViewOpen`), for what the program changed by itself; nothing when no page is open |
+| `ViewPages` | how many pages are open on the WebSocket |
 | `ViewTurns` | how many turns of the page ran |
 
 ## Turns
 
-| request | turns of the loop | answer |
+| what came | turns of the loop | what is sent |
 |---|---|---|
 | `GET /` | one, that draws | the whole page |
-| `POST /_vn/event` with a click, a change or Enter | one that takes the event and draws nothing, then one that draws | the HTML inside `<main>` |
-| `POST /_vn/event` that asks for a refresh | one, that draws | the HTML inside `<main>` |
-| anything else | one, with `ViewTurn` 0; widgets draw nothing and give back the values they were given | what a `Route` answers, else 404 |
+| a page opens its WebSocket (`/_vn/ws`) | one, that draws | the HTML to that page |
+| a click, a change or Enter, on the WebSocket | one that takes the event and draws nothing, then one that draws | the HTML to that page as `r`, to every other page as `p` |
+| the same as `POST /_vn/event` | the same | the HTML as the answer, to every page as `p` |
+| a refresh (`tick`), on the WebSocket or as a POST | one, that draws | the HTML to that page only |
+| `ViewRefresh` or `ViewUpdate` | one, that draws | the HTML to every page as `p` |
+| a page closes its WebSocket | none | |
+| anything else (other requests, events of other WebSockets) | one, with `ViewTurn` 0; widgets draw nothing and give back the values they were given | what a `Route` answers, else 404 |
 
 The event a page sends is `e` (the widget's name), `k` (`click`, `set`, `enter` or `tick`) and `v`
-(the value), as a form.
+(the value), form-encoded: `e=b%3ASave&k=click&v=`, as a text message of the WebSocket or as the
+body of `POST /_vn/event`. A message of the program is `r` (the answer to that page's own event) or
+`p` (anything else), a line end, and the HTML inside `<main>`. The toasts of a turn go only with
+the `r` answer or the answer of the POST, unless the turn was for every page.
+
+The page sends its events over the WebSocket while it is open, and as POSTs while it is not. When
+the socket drops the page is greyed out, asks for a refresh with a POST, and connects again after
+0.5 s, then waiting twice as long each time up to 5 s. The WebSocket takes only pages from the
+address of the program itself (webnest checks the `Origin`).
 
 ## Widgets
 
@@ -53,7 +67,9 @@ a turn is `b:Save#2`. `ViewId key$` names the next widget instead.
 | `ViewEntered` | -1 when Enter was pressed in the `ViewInput` just drawn |
 
 Text boxes send their text 0.35 s after the typing stops, when they lose the focus, before any
-click, and with Enter. Sliders send when the handle is let go.
+click, and with Enter. Sliders send when the handle is let go. A text box that has the focus keeps what is typed
+in it until the program has had it, so HTML that comes meanwhile (from another page, a refresh)
+does not undo the typing.
 
 ## Text
 

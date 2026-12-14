@@ -40,6 +40,7 @@ qbit install ./viewnest        # or from a copy of this repository
 | [hello](examples/hello.bas) | a text box, a button and a message |
 | [todo](examples/todo.bas) | a to-do list: cards, a row, a list, a check box, a select, a progress bar |
 | [gallery](examples/gallery.bas) | every widget, a dark theme switch, a table, and a clock that refreshes |
+| [worker](examples/worker.bas) | a job that runs between turns, its progress pushed to every page with `ViewUpdate` |
 
 ```sh
 qb run examples/todo.bas
@@ -47,13 +48,21 @@ qb run examples/todo.bas
 
 ## How it works
 
-1. The browser asks for `/`: the loop runs once and its widgets make the page.
-2. A click, a change or Enter in the page is sent to the program (`POST /_vn/event`).
+1. The browser asks for `/`: the loop runs once and its widgets make the page. The page then opens
+   a WebSocket to the program (`/_vn/ws`).
+2. A click, a change or Enter in the page is sent to the program over the WebSocket.
 3. The loop runs once with that event (`ViewButton` gives -1, `ViewInput` the new text, ...), then
-   once more to draw the page as it is after the change, and the page gets the new HTML.
+   once more to draw the page as it is after the change. The new HTML goes to that page and to every
+   other page that is open.
+4. The program can also draw without being asked: `ViewRefresh` every so many seconds, and
+   `ViewUpdate` when it has changed something by itself.
 
 The browser keeps the focus and the caret where they were, and what is being typed is sent when
-the typing stops, so typing feels normal. Events are sent one after the other, in order.
+the typing stops, so typing feels normal. Events are sent one after the other, in order. When the
+socket drops (the program was restarted, the computer slept) the page shows itself greyed out and
+connects again by itself. Without a WebSocket (an old browser, a proxy that does not pass it) the
+page sends its events as `POST /_vn/event` and asks for `ViewRefresh` turns itself, as viewnest
+0.1 did.
 
 ## Widgets
 
@@ -100,13 +109,29 @@ What is left open at the end of a turn is closed for you.
 | `DO WHILE ViewOpen` ... `LOOP` | one turn for every page, event and other request, until `ViewStop` |
 | `ViewPoll` | the same but never waits, for a loop that does something else too |
 | `ViewTitle`, `ViewTheme "dark"`, `ViewWidth pixels` | the tab title, the theme, the widest the page gets |
-| `ViewRefresh seconds` | the page asks for a new turn that often, for values that change by themselves |
+| `ViewRefresh seconds` | a new turn that often, sent to every page, for values that change by themselves |
+| `ViewUpdate` | a new turn for every page as soon as the loop runs, after the program changed something itself |
+| `ViewPages` | how many pages are open |
 | `ViewStop`, `ViewClose`, `ViewUrl` | end after this turn, end now, the address |
+
+`ViewUpdate` belongs in a loop with `ViewPoll`, where the program does work between turns:
+
+```basic
+DO
+    IF ViewPoll THEN
+        ViewProgress done / 100
+    ELSEIF done < 100 THEN
+        done = done + 1 ' a step of the work
+        ViewUpdate
+    END IF
+LOOP
+```
 
 ## Routes beside the view
 
-The view uses `/` and `/_vn/event`. Every other request runs the loop too, with `ViewTurn` 0, so
-the routes of webnest work in the same loop:
+The view uses `/`, `/_vn/ws` and `/_vn/event`. Every other request, and every event of a
+WebSocket of your own (`WebSocketRoute`), runs the loop too, with `ViewTurn` 0, so the routes of
+webnest work in the same loop:
 
 ```basic
 DO WHILE ViewOpen
@@ -121,9 +146,12 @@ LOOP
 ## Good to know
 
 - Every browser tab shows the same app with the same values: there is one program and one set of
-  variables. Another tab shows a change when it gets its next turn (a click, or `ViewRefresh`).
+  variables. A change made in one tab shows in the others at once. A toast goes only to the tab
+  whose click made it (or to all of them, from `ViewRefresh` and `ViewUpdate` turns).
 - A click runs the loop twice: once to take it, once to draw. Code that should run once per click
   belongs inside `IF ViewButton(...) THEN`.
+- The WebSocket takes only pages of the program's own address (webnest checks the `Origin`), so
+  another web site open in the browser cannot drive the app through it.
 - viewnest listens on every address of the computer, as webnest does. For use beyond your own
   network, put it behind a proxy with HTTPS and a login.
 
@@ -132,7 +160,15 @@ LOOP
 ## Tests
 
 `tests/cases` holds programs that start a view and talk to it over real connections, the way the
-page does. CI runs them with the QBNex conformance runner on Windows, Linux and macOS.
+page does: HTTP, and WebSockets with the `ws` client of QBNex (2.4.1 or later; `socket.bas`). CI
+runs them with the QBNex conformance runner on Windows, Linux and macOS.
+
+## Changes
+
+- **0.2.0**: the page and the program talk over a WebSocket (webnest 0.2). Every open page shows a
+  change at once; `ViewRefresh` is sent by the program; `ViewUpdate` and `ViewPages` are new; the
+  page connects again when the socket drops, and falls back to `POST /_vn/event` without one.
+- **0.1.0**: the first release.
 
 ## License
 

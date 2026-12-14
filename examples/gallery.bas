@@ -1,5 +1,5 @@
 ' Every widget of viewnest on one page, with a dark theme switch, a table
-' and a clock that the page asks for every second.
+' and a clock that the program sends to the page every second.
 '   qb run examples/gallery.bas
 '$IMPORT:'viewnest'
 $CONSOLE:ONLY
@@ -14,7 +14,7 @@ DO WHILE ViewOpen
     dark = ViewCheck("Dark theme", dark)
     IF dark THEN ViewTheme "dark" ELSE ViewTheme "light"
     ViewHeading "viewnest gallery", 1
-    ViewNote "The time is " + TIME$ + " (the page asks for a new turn every second)."
+    ViewNote "The time is " + TIME$ + " (the program sends a new turn every second)."
 
     ViewRow
     ViewColumn
