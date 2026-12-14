@@ -1,0 +1,66 @@
+' The SUBs of the test client (client.bi holds its variables).
+SUB Send (raw AS STRING)
+    tcConn = _OPENCLIENT("TCP/IP:" + LTRIM$(STR$(WebPort)) + ":127.0.0.1")
+    IF tcConn = 0 THEN PRINT "cannot connect": SYSTEM 1
+    PUT #tcConn, , raw
+    tcGot = "": tcBusy = -1
+END SUB
+
+SUB AskGet (path AS STRING)
+    Send "GET " + path + " HTTP/1.1" + CHR$(13) + CHR$(10) + "Host: test" + CHR$(13) + CHR$(10) + CHR$(13) + CHR$(10)
+END SUB
+
+' An event as the page sends it.
+SUB AskEvent (id AS STRING, kind AS STRING, value AS STRING)
+    DIM b AS STRING, crlf AS STRING
+    crlf = CHR$(13) + CHR$(10)
+    b = "e=" + UrlEncode(id) + "&k=" + kind + "&v=" + UrlEncode(value)
+    Send "POST /_vn/event HTTP/1.1" + crlf + "Content-Type: application/x-www-form-urlencoded" + crlf + "Content-Length: " + LTRIM$(STR$(LEN(b))) + crlf + crlf + b
+END SUB
+
+' Reads what arrived; -1 once the whole answer is there.
+FUNCTION Arrived%
+    DIM a AS STRING
+    Arrived% = 0
+    IF NOT tcBusy THEN EXIT FUNCTION
+    GET #tcConn, , a
+    tcGot = tcGot + a
+    IF _CONNECTED(tcConn) = 0 THEN
+        GET #tcConn, , a
+        tcGot = tcGot + a
+        CLOSE tcConn: tcBusy = 0: Arrived% = -1
+    END IF
+END FUNCTION
+
+' The status line of the answer.
+FUNCTION AnswerStatus$
+    AnswerStatus$ = LEFT$(tcGot, INSTR(tcGot, CHR$(13)) - 1)
+END FUNCTION
+
+' The body of the answer; of a whole page only what is inside <main>.
+FUNCTION AnswerBody$
+    DIM b AS STRING, p AS LONG, q AS LONG
+    b = MID$(tcGot, INSTR(tcGot, CHR$(13) + CHR$(10) + CHR$(13) + CHR$(10)) + 4)
+    p = INSTR(b, "<main")
+    IF p THEN
+        p = INSTR(p, b, ">") + 1: q = INSTR(b, "</main>")
+        b = MID$(b, p, q - p)
+    END IF
+    AnswerBody$ = b
+END FUNCTION
+
+' Prints the answer: its status, then the lines of its body that the answer
+' before did not have (all of them the first time).
+SUB ShowAnswer (what AS STRING)
+    DIM b AS STRING, p AS LONG, q AS LONG, ln AS STRING
+    PRINT "== " + what + ": " + AnswerStatus$
+    b = AnswerBody$
+    p = 1
+    DO WHILE p <= LEN(b)
+        q = INSTR(p, b, CHR$(10)): IF q = 0 THEN q = LEN(b) + 1
+        ln = MID$(b, p, q - p)
+        IF ln <> "" AND INSTR(CHR$(10) + tcPrev + CHR$(10), CHR$(10) + ln + CHR$(10)) = 0 THEN PRINT "+ " + ln
+        p = q + 1
+    LOOP
+    tcPrev = b
+END SUB

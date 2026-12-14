@@ -1,0 +1,59 @@
+viewnest: http://localhost:18411/
+== the page: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Widgets' data-theme='light' data-refresh='0' data-width='760'></div>
++ <h1>All widgets</h1>
++ <p>A paragraph with &lt;tags&gt; &amp; &#39;quotes&#39;</p>
++ <p class='vn-note'>small print</p>
++ <label class='vn-field'><span>Name</span><input type='text' id='vn1' data-id='i:Name' data-k='set' value='Ann'></label>
++ <label class='vn-field'><span>PIN</span><input type='password' id='vn2' data-id='i:PIN' data-k='set' value=''></label>
++ <label class='vn-field'><span>Notes</span><textarea rows='2' id='vn3' data-id='t:Notes' data-k='set'></textarea></label>
++ <label class='vn-check'><input type='checkbox' id='vn4' data-id='c:Sugar' data-k='set'><span>Sugar</span></label>
++ <label class='vn-field'><span>Drink</span><select id='vn5' data-id='s:Drink' data-k='set'><option value='0' selected disabled></option><option value='1'>Coffee</option><option value='2'>Tea</option></select></label>
++ <fieldset class='vn-radio'><legend>Size</legend><label><input type='radio' name='vn6' id='vn6-1' value='1' data-id='r:Size' data-k='set' checked><span>S</span></label><label><input type='radio' name='vn6' id='vn6-2' value='2' data-id='r:Size' data-k='set'><span>M</span></label><label><input type='radio' name='vn6' id='vn6-3' value='3' data-id='r:Size' data-k='set'><span>L</span></label></fieldset>
++ <label class='vn-field'><span>Volume <output>5</output></span><input type='range' id='vn7' data-id='l:Volume' data-k='set' min='0' max='10' step='0.5' value='5'></label>
++ <div class='vn-table'><table id='vn8' data-id='g:Item|Price&gt;' data-k='row'><thead><tr><th>Item</th><th class='vn-r'>Price</th></tr></thead><tbody><tr data-row='1'><td>Tea</td><td class='vn-r'>40</td></tr><tr data-row='2'><td>Cake &lt;b&gt;</td><td class='vn-r'>55</td></tr></tbody></table></div>
++ <ul class='vn-list' id='vn9' data-id='v:list' data-k='row'><li data-row='1'>one</li><li data-row='2'>two</li><li data-row='3'>three</li></ul>
++ <div class='vn-progress'><div style='width:50%'></div><span>volume</span></div>
++ <div class='vn-progress vn-busy'><div></div></div>
++ <button class='vn-btn vn-primary' id='vn10' data-id='b:Go' data-k='click'>Go</button>
++ <div class='vn-alert vn-warn'>Clicks: 0</div>
++ <p><a href='https://example.com/?a=1&amp;b=2' target='_blank' rel='noopener'>Docs</a></p>
++ <hr>
++ <em>raw</em>
+[name changed to Bo <i>]
+== type a name: HTTP/1.1 200 OK
++ <label class='vn-field'><span>Name</span><input type='text' id='vn1' data-id='i:Name' data-k='set' value='Bo &lt;i&gt;'></label>
+[name changed to Bo]
+[enter in name]
+== enter: HTTP/1.1 200 OK
++ <label class='vn-field'><span>Name</span><input type='text' id='vn1' data-id='i:Name' data-k='set' value='Bo'></label>
+[go clicked]
+== click: HTTP/1.1 200 OK
++ <div class='vn-alert vn-warn'>Clicks: 1</div>
++ <div class='vn-toast vn-ok'>Went 1</div>
+[sugar-1]
+== tick the box: HTTP/1.1 200 OK
++ <label class='vn-check'><input type='checkbox' id='vn4' data-id='c:Sugar' data-k='set' checked><span>Sugar</span></label>
+[drink 2]
+== select: HTTP/1.1 200 OK
++ <label class='vn-field'><span>Drink</span><select id='vn5' data-id='s:Drink' data-k='set'><option value='1'>Coffee</option><option value='2' selected>Tea</option></select></label>
+[size 3]
+== radio: HTTP/1.1 200 OK
++ <fieldset class='vn-radio'><legend>Size</legend><label><input type='radio' name='vn6' id='vn6-1' value='1' data-id='r:Size' data-k='set'><span>S</span></label><label><input type='radio' name='vn6' id='vn6-2' value='2' data-id='r:Size' data-k='set'><span>M</span></label><label><input type='radio' name='vn6' id='vn6-3' value='3' data-id='r:Size' data-k='set' checked><span>L</span></label></fieldset>
+[volume 10]
+== slider out of range: HTTP/1.1 200 OK
++ <label class='vn-field'><span>Volume <output>10</output></span><input type='range' id='vn7' data-id='l:Volume' data-k='set' min='0' max='10' step='0.5' value='10'></label>
++ <div class='vn-progress'><div style='width:100%'></div><span>volume</span></div>
+[row 2]
+== table row: HTTP/1.1 200 OK
++ <div class='vn-table'><table id='vn8' data-id='g:Item|Price&gt;' data-k='row'><thead><tr><th>Item</th><th class='vn-r'>Price</th></tr></thead><tbody><tr data-row='1'><td>Tea</td><td class='vn-r'>40</td></tr><tr data-row='2' class='vn-sel'><td>Cake &lt;b&gt;</td><td class='vn-r'>55</td></tr></tbody></table></div>
+[pick 3]
+== list row: HTTP/1.1 200 OK
++ <ul class='vn-list' id='vn9' data-id='v:list' data-k='row'><li data-row='1'>one</li><li data-row='2'>two</li><li data-row='3' class='vn-sel'>three</li></ul>
+[notes changed]
+== notes: HTTP/1.1 200 OK
++ <label class='vn-field'><span>Notes</span><textarea rows='2' id='vn3' data-id='t:Notes' data-k='set'>line 1
++ line 2</textarea></label>
+== a widget that is not there: HTTP/1.1 200 OK
+== tick: HTTP/1.1 200 OK
+turns: 24 

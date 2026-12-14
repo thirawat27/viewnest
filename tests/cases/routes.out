@@ -1,0 +1,21 @@
+viewnest: http://localhost:18413/
+== add: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Routes' data-theme='light' data-refresh='0' data-width='760'></div>
++ <button class='vn-btn' id='vn1' data-id='b:Add' data-k='click'>Add</button>
++ <p>count 1</p>
++ <button class='vn-btn' id='vn2' data-id='b:Stop' data-k='click'>Stop</button>
+[other request GET /api/count]
+== the api: HTTP/1.1 200 OK
++ {"count":1}
+[other request GET /nothing]
+== a page that is not there: HTTP/1.1 404 Not Found
++ 404 Not Found
+[other request GET /_vn/event]
+== a GET of the event address: HTTP/1.1 404 Not Found
+[stop]
+== stop: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Routes' data-theme='light' data-refresh='0' data-width='760'></div>
++ <button class='vn-btn' id='vn1' data-id='b:Add' data-k='click'>Add</button>
++ <p>count 1</p>
++ <button class='vn-btn' id='vn2' data-id='b:Stop' data-k='click'>Stop</button>
+open after stop: 0 

@@ -1,0 +1,20 @@
+viewnest: http://localhost:18412/
+== the page: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Layout &lt;1&gt;' data-theme='dark' data-refresh='2.5' data-width='600'></div>
++ <section class='vn-card'><h3>Card &#39;A&#39;</h3>
++ <div class='vn-row'>
++ <div class='vn-col'>
++ <button class='vn-btn' id='vn1' data-id='b:Save' data-k='click'>Save</button>
++ </div>
++ <div class='vn-col'>
++ <button class='vn-btn' id='vn2' data-id='b:Save#2' data-k='click'>Save</button>
++ <button class='vn-btn vn-danger' id='vn3' data-id='b:del1' data-k='click'>Delete</button>
++ <button class='vn-btn vn-danger' id='vn4' data-id='b:del2' data-k='click'>Delete</button>
++ </div>
++ </div>
++ </section>
+[second save]
+== the second Save: HTTP/1.1 200 OK
+[delete 2]
+== the second Delete: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Renamed' data-theme='dark' data-refresh='2.5' data-width='600'></div>
