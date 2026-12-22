@@ -150,8 +150,9 @@ LOOP
   whose click made it (or to all of them, from `ViewRefresh` and `ViewUpdate` turns).
 - A click runs the loop twice: once to take it, once to draw. Code that should run once per click
   belongs inside `IF ViewButton(...) THEN`.
-- The WebSocket takes only pages of the program's own address (webnest checks the `Origin`), so
-  another web site open in the browser cannot drive the app through it.
+- The WebSocket and `POST /_vn/event` take only pages of the program's own address (the `Origin` must
+  be the `Host`), so another web site open in the browser cannot drive the app. A proxy in front has
+  to pass the `Host` on (`proxy_set_header Host $http_host;` in nginx).
 - viewnest listens on every address of the computer, as webnest does. For use beyond your own
   network, put it behind a proxy with HTTPS and a login.
 

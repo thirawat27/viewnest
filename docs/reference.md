@@ -38,7 +38,7 @@ by `|`. Names that start with `vn` are the module's own and may change. viewnest
 
 The event a page sends is `e` (the widget's name), `k` (`click`, `set`, `enter` or `tick`) and `v`
 (the value), form-encoded: `e=b%3ASave&k=click&v=`, as a text message of the WebSocket or as the
-body of `POST /_vn/event`. A message of the program is `r` (the answer to that page's own event) or
+body of `POST /_vn/event` (answered `403` when its `Origin` is not the `Host`). A message of the program is `r` (the answer to that page's own event) or
 `p` (anything else), a line end, and the HTML inside `<main>`. The toasts of a turn go only with
 the `r` answer or the answer of the POST, unless the turn was for every page.
 
@@ -61,10 +61,13 @@ a turn is `b:Save#2`. `ViewId key$` names the next widget instead.
 | `ViewSelect(caption$, choices$, chosen)` | 1 to the number of choices; 0 shows an empty choice |
 | `ViewRadio(caption$, choices$, chosen)` | 1 to the number of choices, 0 none |
 | `ViewSlider(caption$, value#, low#, high#, [step#])` | the value, kept between `low#` and `high#` |
-| `ViewTable(headers$, cells$(), rows, chosen)` | the row clicked (1 is the first, 0 none). `cells$(row, column)` from the first element of each dimension; a header ending in `>` puts its column on the right |
+| `ViewTable(headers$, cells$(), rows, chosen)` | the row clicked (1 is the first, 0 none). `cells$(row, column)` from `cells$(1, 1)`, also when the array begins at 0; a header ending in `>` puts its column on the right |
 | `ViewList(items$(), count, chosen)` | the item clicked (1 is the first, 0 none); items from the first element of the array |
 | `ViewChanged` | -1 when the widget just drawn changed in this turn (or its button was clicked) |
 | `ViewEntered` | -1 when Enter was pressed in the `ViewInput` just drawn |
+
+A choice, row or item that is not there, and a slider value that is not a number, are ignored: the
+widget keeps the value it had.
 
 Text boxes send their text 0.35 s after the typing stops, when they lose the focus, before any
 click, and with Enter. Sliders send when the handle is let go. A text box that has the focus keeps what is typed

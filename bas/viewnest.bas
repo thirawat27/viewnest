@@ -33,7 +33,7 @@ DIM SHARED vngTheme AS STRING, vngRefresh AS DOUBLE, vngWidth AS LONG
 ' takes an event (draws nothing), 2 the turn that draws the page
 DIM SHARED vngPhase AS LONG, vngFull AS LONG, vngHtml AS STRING, vngToasts AS STRING
 DIM SHARED vngEvId AS STRING, vngEvKind AS STRING, vngEvVal AS STRING
-DIM SHARED vngUsed AS STRING, vngSeq AS LONG, vngNextId AS STRING
+DIM SHARED vngUsed AS STRING, vngTwice AS STRING, vngSeq AS LONG, vngNextId AS STRING
 DIM SHARED vngChanged AS LONG, vngEntered AS LONG
 DIM SHARED vngDepth AS LONG, vngCloser(1 TO 32) AS STRING
 DIM SHARED vngTurns AS LONG
@@ -112,6 +112,9 @@ FUNCTION ViewPoll%
     ELSEIF Route("GET", "/") THEN
         vngPhase = 2: vngFull = -1
     ELSEIF Route("POST", "/_vn/event") THEN
+        ' a page of another site in the same browser can send this too, and
+        ' must not click here (webnest checks a WebSocket the same way)
+        IF NOT vnOwnPage THEN ReplyStatus 403: EXIT FUNCTION
         vnTakeEvent FormField("e"), FormField("k"), FormField("v")
     END IF
     IF vngPhase THEN vnBegin
@@ -187,8 +190,7 @@ END FUNCTION
 ' A heading; level 1 is the largest (default 2).
 SUB ViewHeading (text AS STRING, OPTIONAL level AS LONG = 2)
     DIM h AS STRING
-    IF level < 1 OR level > 6 THEN level = 2
-    h = "h" + LTRIM$(STR$(level))
+    IF level < 1 OR level > 6 THEN h = "h2" ELSE h = "h" + LTRIM$(STR$(level))
     vnPut "<" + h + ">" + HtmlText(text) + "</" + h + ">"
 END SUB
 
@@ -283,10 +285,8 @@ END FUNCTION
 FUNCTION ViewSelect% (caption AS STRING, choices AS STRING, chosen AS LONG)
     DIM id AS STRING, v AS LONG, s AS STRING, i AS LONG, n AS LONG
     id = vnId$("s", caption)
-    v = chosen
-    IF vnHit(id, "set") THEN v = VAL(vngEvVal)
-    vngChanged = (v <> chosen): vngEntered = 0
     n = vnCount(choices)
+    v = vnChoice(id, chosen, n)
     s = "<label class='vn-field'><span>" + HtmlText(caption) + "</span><select id='" + vnHid$ + "' data-id='" + HtmlText(id) + "' data-k='set'>"
     IF v < 1 OR v > n THEN s = s + "<option value='0' selected disabled></option>"
     FOR i = 1 TO n
@@ -303,10 +303,8 @@ END FUNCTION
 FUNCTION ViewRadio% (caption AS STRING, choices AS STRING, chosen AS LONG)
     DIM id AS STRING, v AS LONG, s AS STRING, i AS LONG, n AS LONG, grp AS STRING
     id = vnId$("r", caption)
-    v = chosen
-    IF vnHit(id, "set") THEN v = VAL(vngEvVal)
-    vngChanged = (v <> chosen): vngEntered = 0
     n = vnCount(choices)
+    v = vnChoice(id, chosen, n)
     grp = vnHid$
     s = "<fieldset class='vn-radio'><legend>" + HtmlText(caption) + "</legend>"
     FOR i = 1 TO n
@@ -323,7 +321,9 @@ FUNCTION ViewSlider# (caption AS STRING, value AS DOUBLE, low AS DOUBLE, high AS
     DIM id AS STRING, v AS DOUBLE
     id = vnId$("l", caption)
     v = value
-    IF vnHit(id, "set") THEN v = VAL(vngEvVal)
+    IF vnHit(id, "set") THEN
+        IF vnIsNumber(vngEvVal) THEN v = VAL(vngEvVal)
+    END IF
     IF v < low THEN v = low
     IF v > high THEN v = high
     vngChanged = (v <> value): vngEntered = 0
@@ -349,16 +349,15 @@ END SUB
 ' chooses a row: the number of the chosen one (0 none).
 FUNCTION ViewTable% (headers AS STRING, cells() AS STRING, rows AS LONG, chosen AS LONG)
     DIM id AS STRING, v AS LONG, s AS STRING, r AS LONG, c AS LONG, n AS LONG
-    DIM h AS STRING, r0 AS LONG, c0 AS LONG
+    DIM h AS STRING, r0 AS LONG, c0 AS LONG, m AS LONG
     id = vnId$("g", headers)
-    v = chosen
-    IF vnHit(id, "set") THEN v = VAL(vngEvVal)
-    vngChanged = (v <> chosen): vngEntered = 0
     n = vnCount(headers)
     r0 = LBOUND(cells, 1): c0 = LBOUND(cells, 2)
     IF r0 = 0 THEN r0 = 1
     IF c0 = 0 THEN c0 = 1
-    IF rows > UBOUND(cells, 1) - r0 + 1 THEN rows = UBOUND(cells, 1) - r0 + 1
+    m = rows
+    IF m > UBOUND(cells, 1) - r0 + 1 THEN m = UBOUND(cells, 1) - r0 + 1
+    v = vnChoice(id, chosen, m)
     IF n > UBOUND(cells, 2) - c0 + 1 THEN n = UBOUND(cells, 2) - c0 + 1
     s = "<div class='vn-table'><table id='" + vnHid$ + "' data-id='" + HtmlText(id) + "' data-k='row'><thead><tr>"
     FOR c = 1 TO n
@@ -370,7 +369,7 @@ FUNCTION ViewTable% (headers AS STRING, cells() AS STRING, rows AS LONG, chosen 
         END IF
     NEXT
     s = s + "</tr></thead><tbody>"
-    FOR r = 1 TO rows
+    FOR r = 1 TO m
         s = s + "<tr data-row='" + LTRIM$(STR$(r)) + "'"
         IF r = v THEN s = s + " class='vn-sel'"
         s = s + ">"
@@ -387,15 +386,14 @@ END FUNCTION
 ' A list of count items (from the first element of items, whatever its
 ' index): the number of the chosen one (1 is the first, 0 none).
 FUNCTION ViewList% (items() AS STRING, count AS LONG, chosen AS LONG)
-    DIM id AS STRING, v AS LONG, s AS STRING, i AS LONG, b AS LONG
+    DIM id AS STRING, v AS LONG, s AS STRING, i AS LONG, b AS LONG, n AS LONG
     b = LBOUND(items)
-    IF count > UBOUND(items) - b + 1 THEN count = UBOUND(items) - b + 1
+    n = count
+    IF n > UBOUND(items) - b + 1 THEN n = UBOUND(items) - b + 1
     id = vnId$("v", "list")
-    v = chosen
-    IF vnHit(id, "set") THEN v = VAL(vngEvVal)
-    vngChanged = (v <> chosen): vngEntered = 0
+    v = vnChoice(id, chosen, n)
     s = "<ul class='vn-list' id='" + vnHid$ + "' data-id='" + HtmlText(id) + "' data-k='row'>"
-    FOR i = 1 TO count
+    FOR i = 1 TO n
         s = s + "<li data-row='" + LTRIM$(STR$(i)) + "'"
         IF i = v THEN s = s + " class='vn-sel'"
         s = s + ">" + HtmlText(items(b + i - 1)) + "</li>"
@@ -456,7 +454,7 @@ END SUB
 
 ' A new turn: nothing drawn yet.
 SUB vnBegin
-    vngHtml = "": vngUsed = CHR$(1): vngSeq = 0: vngDepth = 0: vngNextId = ""
+    vngHtml = "": vngUsed = CHR$(1): vngTwice = "": vngSeq = 0: vngDepth = 0: vngNextId = ""
     vngChanged = 0: vngEntered = 0
     vngTurns = vngTurns + 1
 END SUB
@@ -561,14 +559,23 @@ SUB vnOpenBox (opener AS STRING, closer AS STRING)
 END SUB
 
 ' The name of a widget: its kind and caption, made unique in the turn.
+' vngTwice has the last number given to every name used more than once (name,
+' CHR$(2), 8 digits), so 2,000 buttons "Delete" do not count from 2 each.
 FUNCTION vnId$ (kind AS STRING, caption AS STRING)
-    DIM key AS STRING, k AS STRING, n AS LONG
+    DIM key AS STRING, k AS STRING, n AS LONG, p AS LONG
     IF vngNextId <> "" THEN key = kind + ":" + vngNextId ELSE key = kind + ":" + caption
     vngNextId = ""
-    k = key: n = 1
-    DO WHILE INSTR(vngUsed, CHR$(1) + k + CHR$(1))
-        n = n + 1: k = key + "#" + LTRIM$(STR$(n))
-    LOOP
+    k = key
+    IF INSTR(vngUsed, CHR$(1) + k + CHR$(1)) THEN
+        p = INSTR(vngTwice, CHR$(1) + key + CHR$(2))
+        IF p = 0 THEN p = LEN(vngTwice) + 1: vngTwice = vngTwice + CHR$(1) + key + CHR$(2) + "00000001"
+        p = p + LEN(key) + 2
+        n = VAL(MID$(vngTwice, p, 8))
+        DO
+            n = n + 1: k = key + "#" + LTRIM$(STR$(n))
+        LOOP WHILE INSTR(vngUsed, CHR$(1) + k + CHR$(1))
+        MID$(vngTwice, p, 8) = RIGHT$("0000000" + LTRIM$(STR$(n)), 8)
+    END IF
     vngUsed = vngUsed + k + CHR$(1)
     vnId$ = k
 END FUNCTION
@@ -583,6 +590,56 @@ END FUNCTION
 FUNCTION vnHit% (id AS STRING, kind AS STRING)
     vnHit% = 0
     IF vngPhase = 1 AND vngEvId = id AND vngEvKind = kind THEN vnHit% = -1
+END FUNCTION
+
+' The number chosen in a widget of count choices: what the browser sent, or
+' chosen. An event can come from any program, so only 0 to count is taken.
+FUNCTION vnChoice& (id AS STRING, chosen AS LONG, count AS LONG)
+    DIM v AS DOUBLE
+    vnChoice& = chosen
+    vngChanged = 0: vngEntered = 0
+    IF NOT vnHit(id, "set") THEN EXIT FUNCTION
+    IF NOT vnIsNumber(vngEvVal) THEN EXIT FUNCTION
+    v = VAL(vngEvVal)
+    IF v < 0 OR v > count OR v <> INT(v) THEN EXIT FUNCTION
+    vnChoice& = v
+    vngChanged = (v <> chosen)
+END FUNCTION
+
+' -1 when s is a number as a browser writes it (-2.5, 1e-7). VAL alone takes
+' &H too, and stops the program when such a number is too long.
+FUNCTION vnIsNumber% (s AS STRING)
+    DIM i AS LONG, c AS LONG, digits AS LONG, dot AS LONG, ex AS LONG
+    vnIsNumber% = 0
+    IF LEN(s) > 32 THEN EXIT FUNCTION
+    FOR i = 1 TO LEN(s)
+        c = ASC(s, i)
+        SELECT CASE c
+            CASE 48 TO 57: digits = digits + 1
+            CASE 43, 45 ' + -: at the start or after the e
+                IF i > 1 AND i <> ex + 1 THEN EXIT FUNCTION
+            CASE 46
+                IF dot OR ex THEN EXIT FUNCTION
+                dot = -1
+            CASE 69, 101
+                IF ex > 0 OR digits = 0 THEN EXIT FUNCTION
+                ex = i: digits = 0
+            CASE ELSE: EXIT FUNCTION
+        END SELECT
+    NEXT
+    vnIsNumber% = (digits > 0)
+END FUNCTION
+
+' -1 when the request comes from a page of this view, or from a program that
+' is not a browser (no Origin header).
+FUNCTION vnOwnPage%
+    DIM origin AS STRING, p AS LONG
+    origin = LCASE$(RequestHeader("origin"))
+    vnOwnPage% = -1
+    IF origin = "" THEN EXIT FUNCTION
+    p = INSTR(origin, "://")
+    IF p THEN origin = MID$(origin, p + 3)
+    IF origin <> LCASE$(RequestHeader("host")) THEN vnOwnPage% = 0
 END FUNCTION
 
 ' The value of a text widget: what the browser sent, or value.

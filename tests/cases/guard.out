@@ -1,0 +1,28 @@
+viewnest: http://localhost:18415/
+s:Size = 99: HTTP/1.1 200 OK
+s:Size = -1: HTTP/1.1 200 OK
+s:Size = 1.5: HTTP/1.1 200 OK
+s:Size = &H11111111111111111: HTTP/1.1 200 OK
+r:Way = 3: HTTP/1.1 200 OK
+r:Way = &H11111111111111111: HTTP/1.1 200 OK
+g:Item = 3: HTTP/1.1 200 OK
+g:Item = &H11111111111111111: HTTP/1.1 200 OK
+v:list = 3: HTTP/1.1 200 OK
+v:list = &H11111111111111111: HTTP/1.1 200 OK
+l:Volume = &H11111111111111111: HTTP/1.1 200 OK
+l:Volume = ten: HTTP/1.1 200 OK
+[size 2  way 0  volume 5  row 0  pick 0 ]
+s:Size = 2: HTTP/1.1 200 OK
+[size 2  way 0  volume 5  row 2  pick 0 ]
+g:Item = 2: HTTP/1.1 200 OK
+[size 2  way 0  volume 2.5  row 2  pick 0 ]
+l:Volume = 2.5e0: HTTP/1.1 200 OK
+click from http://evil.example: HTTP/1.1 403 Forbidden
+click from null: HTTP/1.1 403 Forbidden
+[delete 1 ]
+click from http://LOCALHOST:18415: HTTP/1.1 200 OK
+[delete 3 ]
+third Delete: HTTP/1.1 200 OK
+[the button Delete#2]
+Delete#2 is taken: HTTP/1.1 200 OK
+still the program's: 9  50  60 
