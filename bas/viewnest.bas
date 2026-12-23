@@ -79,7 +79,7 @@ FUNCTION ViewPoll%
     ViewPoll% = 0
     vnFinish
     IF vngPhase = 1 THEN ' the event is taken: now the turn that draws
-        vngPhase = 2: vnBegin
+        vngPhase = 2: vngUpdate = 0: vnBegin
         vngEvId = "": vngEvKind = "": vngEvVal = ""
         ViewPoll% = -1: EXIT FUNCTION
     END IF
@@ -87,10 +87,12 @@ FUNCTION ViewPoll%
     IF NOT vngOpen THEN EXIT FUNCTION
     vngEvId = "": vngEvKind = "": vngEvVal = ""
     vngFull = 0: vngMode = 0: vngShare = 0: vngTarget = 0
-    ' ViewUpdate or ViewRefresh: a turn drawn for every open page
+    ' ViewUpdate or ViewRefresh: a turn drawn for every open page. One asked for
+    ' while a page is drawn counts too, so at most about 30 a second: a loop that
+    ' always asks leaves time for the requests
     IF vngSocks <> "" AND NOT vngStopping THEN
-        IF vngUpdate OR (vngRefresh > 0 AND vnSince# >= vngRefresh) THEN
-            vngPhase = 2: vngMode = 3: vnBegin
+        IF (vngUpdate AND vnSince# >= .03) OR (vngRefresh > 0 AND vnSince# >= vngRefresh) THEN
+            vngPhase = 2: vngMode = 3: vngUpdate = 0: vnBegin
             ViewPoll% = -1: EXIT FUNCTION
         END IF
     END IF
@@ -488,7 +490,7 @@ SUB vnFinish
             CASE 3
                 vnSendAll "p" + lf + body + toasts, 0
         END SELECT
-        IF vngMode = 3 OR vngShare THEN vngUpdate = 0: vngLastDraw = TIMER(.001)
+        IF vngMode = 3 OR vngShare THEN vngLastDraw = TIMER(.001)
     END IF
     vngPhase = 0
 END SUB
@@ -593,15 +595,16 @@ FUNCTION vnHit% (id AS STRING, kind AS STRING)
 END FUNCTION
 
 ' The number chosen in a widget of count choices: what the browser sent, or
-' chosen. An event can come from any program, so only 0 to count is taken.
+' chosen. An event can come from any program, so only 0 to count is taken, and
+' nothing above 32,767, the largest number the widgets can give back.
 FUNCTION vnChoice& (id AS STRING, chosen AS LONG, count AS LONG)
     DIM v AS DOUBLE
-    vnChoice& = chosen
+    IF chosen <= 32767 THEN vnChoice& = chosen ELSE vnChoice& = 0
     vngChanged = 0: vngEntered = 0
     IF NOT vnHit(id, "set") THEN EXIT FUNCTION
     IF NOT vnIsNumber(vngEvVal) THEN EXIT FUNCTION
     v = VAL(vngEvVal)
-    IF v < 0 OR v > count OR v <> INT(v) THEN EXIT FUNCTION
+    IF v < 0 OR v > count OR v > 32767 OR v <> INT(v) THEN EXIT FUNCTION
     vnChoice& = v
     vngChanged = (v <> chosen)
 END FUNCTION

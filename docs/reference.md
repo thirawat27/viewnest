@@ -19,7 +19,7 @@ by `|`. Names that start with `vn` are the module's own and may change. viewnest
 | `ViewTheme theme$` | `light` (default) or `dark` |
 | `ViewWidth pixels` | the widest the page gets (760) |
 | `ViewRefresh seconds` | a turn that often while nothing else draws for every page, sent to every open page; 0 stops it. A page without a WebSocket asks for it itself |
-| `ViewUpdate` | a turn for every open page as soon as the loop runs (the next `ViewPoll` or `ViewOpen`), for what the program changed by itself; nothing when no page is open |
+| `ViewUpdate` | a turn for every open page as soon as the loop runs (the next `ViewPoll` or `ViewOpen`), for what the program changed by itself; nothing when no page is open. At most about 30 turns a second come from it: more calls than that are drawn together |
 | `ViewPages` | how many pages are open on the WebSocket |
 | `ViewTurns` | how many turns of the page ran |
 
@@ -67,7 +67,8 @@ a turn is `b:Save#2`. `ViewId key$` names the next widget instead.
 | `ViewEntered` | -1 when Enter was pressed in the `ViewInput` just drawn |
 
 A choice, row or item that is not there, and a slider value that is not a number, are ignored: the
-widget keeps the value it had.
+widget keeps the value it had. Rows and items above 32,767 are shown but cannot be chosen: a click
+on one is ignored too, and a `chosen` above that counts as 0. Show long lists in pages.
 
 Text boxes send their text 0.35 s after the typing stops, when they lose the focus, before any
 click, and with Enter. Sliders send when the handle is let go. A text box that has the focus keeps what is typed
