@@ -1,12 +1,12 @@
 [package]
 name = "viewnest"
-version = "0.2.0"
+version = "0.3.0"
 description = "Apps whose screen is a web page and whose logic is BASIC: buttons, inputs, choices, lists, tables, progress bars and messages that update live in the browser, on top of webnest"
 license = "MIT"
 repository = "https://github.com/thirawat27/viewnest"
 homepage = "https://github.com/thirawat27/viewnest"
 keywords = ["webview", "html", "gui", "web-ui", "browser"]
-qbnex = ">=2.3.2"
+qbnex = ">=2.6.2"
 abi = 1
 
 [modules]

@@ -33,6 +33,19 @@ qbit install viewnest          # from the registry; installs webnest with it
 qbit install ./viewnest        # or from a copy of this repository
 ```
 
+## Showcase
+
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/gallery.png"><img src="docs/images/gallery.png" width="100%" alt="Every widget on one page"></a><br><b><a href="examples/gallery.bas">gallery</a></b><br>Every widget on one page</td>
+    <td width="50%" align="center"><a href="docs/images/dark.png"><img src="docs/images/dark.png" width="100%" alt="The same page in the dark theme"></a><br><b><a href="examples/gallery.bas">gallery: dark</a></b><br>One tick changes the theme</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/todo.png"><img src="docs/images/todo.png" width="100%" alt="A to-do list"></a><br><b><a href="examples/todo.bas">todo</a></b><br>Input, a list, progress and a message</td>
+    <td width="50%" align="center"><a href="docs/images/phone.png"><img src="docs/images/phone.png" width="100%" alt="The gallery on a phone"></a><br><b><a href="examples/gallery.bas">gallery: phone</a></b><br>The columns stack by themselves</td>
+  </tr>
+</table>
+
 ## Examples
 
 | | |
@@ -166,6 +179,9 @@ runs them with the QBNex conformance runner on Windows, Linux and macOS.
 
 ## Changes
 
+- **0.3.0**: an event from another web site is refused (`403`): a proxy in front has to pass the
+  `Host` on. `ViewUpdate` draws at most about 30 times a second, a choice that is not there is
+  ignored, and rows above 32,767 are shown but cannot be chosen. Needs QBNex 2.6.2.
 - **0.2.0**: the page and the program talk over a WebSocket (webnest 0.2). Every open page shows a
   change at once; `ViewRefresh` is sent by the program; `ViewUpdate` and `ViewPages` are new; the
   page connects again when the socket drops, and falls back to `POST /_vn/event` without one.

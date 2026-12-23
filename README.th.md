@@ -32,6 +32,19 @@ qbit install viewnest          # จากทะเบียนกลาง ต�
 qbit install ./viewnest        # หรือจากสำเนาของ repo นี้
 ```
 
+## Showcase
+
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/gallery.png"><img src="docs/images/gallery.png" width="100%" alt="Every widget on one page"></a><br><b><a href="examples/gallery.bas">gallery</a></b><br>วิดเจ็ตทุกตัวในหน้าเดียว</td>
+    <td width="50%" align="center"><a href="docs/images/dark.png"><img src="docs/images/dark.png" width="100%" alt="The same page in the dark theme"></a><br><b><a href="examples/gallery.bas">gallery: dark</a></b><br>ติ๊กช่องเดียวก็เปลี่ยนธีม</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/todo.png"><img src="docs/images/todo.png" width="100%" alt="A to-do list"></a><br><b><a href="examples/todo.bas">todo</a></b><br>ช่องกรอก รายการ ความคืบหน้า และข้อความแจ้ง</td>
+    <td width="50%" align="center"><a href="docs/images/phone.png"><img src="docs/images/phone.png" width="100%" alt="The gallery on a phone"></a><br><b><a href="examples/gallery.bas">gallery: phone</a></b><br>คอลัมน์เรียงลงมาเองบนโทรศัพท์</td>
+  </tr>
+</table>
+
 ## ตัวอย่าง
 
 | | |
@@ -156,6 +169,8 @@ LOOP
 
 ## การเปลี่ยนแปลง
 
+- **0.3.0**: ปฏิเสธคำสั่งที่มาจากเว็บอื่น (`403`) ถ้ามีพร็อกซีอยู่ข้างหน้าต้องส่ง `Host` ต่อมาด้วย `ViewUpdate` วาดไม่เกินราว 30 ครั้งต่อวินาที
+  ไม่รับตัวเลือกที่ไม่มีอยู่ และแถวที่เกิน 32,767 แสดงได้แต่เลือกไม่ได้ ต้องใช้ QBNex 2.6.2 ขึ้นไป
 - **0.2.0**: หน้าเว็บกับโปรแกรมคุยกันทาง WebSocket (webnest 0.2) ทุกหน้าที่เปิดอยู่เห็นการเปลี่ยนแปลงทันที `ViewRefresh`
   ส่งจากโปรแกรม มี `ViewUpdate` และ `ViewPages` เพิ่ม หน้าเว็บเชื่อมต่อใหม่เองเมื่อหลุด และใช้ `POST /_vn/event` แทนเมื่อไม่มี WebSocket
 - **0.1.0**: รุ่นแรก
