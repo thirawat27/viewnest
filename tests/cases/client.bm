@@ -29,6 +29,9 @@ FUNCTION Arrived%
         GET #tcConn, , a
         tcGot = tcGot + a
         CLOSE tcConn: tcBusy = 0: Arrived% = -1
+    ELSEIF LEN(tcGot) > 2097152 THEN
+        ' on macOS the client closes after a long answer (see webnest)
+        IF LEN(tcGot) - INSTR(tcGot, CHR$(13) + CHR$(10) + CHR$(13) + CHR$(10)) - 3 >= VAL(AnswerHeader$("Content-Length")) THEN CLOSE tcConn: tcBusy = 0: Arrived% = -1
     END IF
 END FUNCTION
 
