@@ -1,0 +1,27 @@
+viewnest: http://localhost:18423/
+== the page: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Grid' data-theme='light' data-refresh='0' data-width='760'></div>
++ <div class='vn-table' data-opt='sort search pages' data-size='10'><table id='vn1' data-id='g:Item|Price&gt;' data-k='row'><thead><tr><th>Item</th><th class='vn-r'>Price</th><th data-no='1'></th></tr></thead><tbody><tr data-row='1'><td>Tea</td><td class='vn-r'><input type='text' class='vn-cell' aria-label='Price 1' data-id='g:Item|Price&gt;' data-k='cell' data-rc='1,2' value='40'></td><td data-no='1' class='vn-do-cell'><button type='button' class='vn-btn' data-id='g:Item|Price&gt;' data-k='act' data-v='1,1'>Open</button><button type='button' class='vn-btn' data-id='g:Item|Price&gt;' data-k='act' data-v='1,2'>Delete &#39;it&#39;</button></td></tr><tr data-row='2'><td>Cake &lt;b&gt;</td><td class='vn-r'><input type='text' class='vn-cell' aria-label='Price 2' data-id='g:Item|Price&gt;' data-k='cell' data-rc='2,2' value='55'></td><td data-no='1' class='vn-do-cell'><button type='button' class='vn-btn' data-id='g:Item|Price&gt;' data-k='act' data-v='2,1'>Open</button><button type='button' class='vn-btn' data-id='g:Item|Price&gt;' data-k='act' data-v='2,2'>Delete &#39;it&#39;</button></td></tr></tbody></table></div>
++ <div class='vn-table'><table id='vn2' data-id='g:Plain' data-k='row'><thead><tr><th>Plain</th></tr></thead><tbody><tr data-row='1'><td>Tea</td></tr></tbody></table></div>
++ <div class='vn-table'><table id='vn3' data-id='g:Odd' data-k='row'><thead><tr><th>Odd</th></tr></thead><tbody><tr data-row='1'><td>Tea</td></tr></tbody></table></div>
+[Open 2  0 40 55]
+act 2,1: HTTP/1.1 200 OK
+[Delete 'it' 1  0 40 55]
+act 1,2: HTTP/1.1 200 OK
+act 1,3: HTTP/1.1 200 OK
+act 3,1: HTTP/1.1 200 OK
+act : HTTP/1.1 200 OK
+[changed, row 0 ]
+[edit 2  2 40 1,5 <b>]
+cell 2,2,1,5 <b>: HTTP/1.1 200 OK
+cell 2,2,1,5 <b>: HTTP/1.1 200 OK
+cell 1,1,no: HTTP/1.1 200 OK
+cell 3,2,no: HTTP/1.1 200 OK
+cell -1,2,no: HTTP/1.1 200 OK
+[changed, row 0 ]
+[edit 1  2  1,5 <b>]
+cell 1,2: HTTP/1.1 200 OK
+cell 99999999999999999999,2,no: HTTP/1.1 200 OK
+[changed, row 2 ]
+set 2: HTTP/1.1 200 OK
+Tea  1,5 <b> .

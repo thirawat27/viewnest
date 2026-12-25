@@ -1,0 +1,13 @@
+viewnest: http://localhost:18431/
+the first drawing: the same, many bytes
+a number: the same, few bytes
+a text: the same, few bytes
+a part more: the same, few bytes
+and another: the same, few bytes
+one less: the same, few bytes
+two cells of a long table: the same, many bytes
+nothing changed, asked for: the same, few bytes
+nothing changed, pushed: 0  1 
+other parts, as many: the same, few bytes
+a part at the start: the same, many bytes
+a toast: the same, few bytes

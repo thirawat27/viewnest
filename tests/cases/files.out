@@ -1,0 +1,104 @@
+viewnest: http://localhost:18421/
+== the page: HTTP/1.1 200 OK
+
+<div id='vn-meta' hidden data-title='Files' data-theme='light' data-refresh='0' data-width='760'></div>
+<label class='vn-field'><span>Photo</span><input type='file' id='vn1' data-id='j:Photo' data-k='file' accept='image/*' multiple></label>
+<button class='vn-btn' id='vn2' data-id='b:Export' data-k='click'>Export</button>
+<div class='vn-figure'><img src='/_vn/media/**********************' alt='Ten &lt;b&gt;' width='100'></div>
+<div class='vn-figure'><img src='' alt='Missing'></div>
+<div class='vn-figure'><img src='https://example.com/a.png?x=1&amp;y=2' alt=''></div>
+<div class='vn-figure'><img src='data:image/png;base64,AP9hDQo=' alt=''></div>
+<div class='vn-figure'><video controls playsinline preload='metadata' data-key='v:/_vn/media/**********************' src='/_vn/media/**********************'></video></div>
+
+[file ภาพ 1.png | image/png 5 -1 ]
+== upload ภาพ 1.png: HTTP/1.1 200 OK
+[file abc.txt | image/png 5 -1 ]
+== upload ..\..\C:\a<b>|c?.txt. : HTTP/1.1 200 OK
+[file file | image/png 5 -1 ]
+== upload ...: HTTP/1.1 200 OK
+[file _con.txt | image/png 5 -1 ]
+== upload con.txt: HTTP/1.1 200 OK
+[file aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaก.jpeg | image/png 0  0 ]
+== upload aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: HTTP/1.1 200 OK
+[file aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpeg | image/png 0  0 ]
+== upload aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: HTTP/1.1 200 OK
+== upload x: HTTP/1.1 403 Forbidden
+== export: HTTP/1.1 200 OK
+<i class='vn-do' hidden data-do='get' data-v='/_vn/file/**********************'></i>
+== the download: HTTP/1.1 200 OK
+   Content-Type: text/csv; charset=utf-8
+   Content-Disposition: attachment; filename*=UTF-8''%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%201.csv
+   X-Content-Type-Options: nosniff
+   5 bytes
+== a guess: HTTP/1.1 404 Not Found
+   Content-Type: text/plain; charset=utf-8
+   13 bytes
+== media : HTTP/1.1 200 OK
+   Content-Type: image/svg+xml
+   Accept-Ranges: bytes
+   X-Content-Type-Options: nosniff
+   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+   10 bytes 0123456789
+== media bytes=2-4: HTTP/1.1 206 Partial Content
+   Content-Type: image/svg+xml
+   Content-Range: bytes 2-4/10
+   Accept-Ranges: bytes
+   X-Content-Type-Options: nosniff
+   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+   3 bytes 234
+== media bytes=7-: HTTP/1.1 206 Partial Content
+   Content-Type: image/svg+xml
+   Content-Range: bytes 7-9/10
+   Accept-Ranges: bytes
+   X-Content-Type-Options: nosniff
+   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+   3 bytes 789
+== media bytes=-3: HTTP/1.1 206 Partial Content
+   Content-Type: image/svg+xml
+   Content-Range: bytes 7-9/10
+   Accept-Ranges: bytes
+   X-Content-Type-Options: nosniff
+   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+   3 bytes 789
+== media bytes=-99: HTTP/1.1 206 Partial Content
+   Content-Type: image/svg+xml
+   Content-Range: bytes 0-9/10
+   Accept-Ranges: bytes
+   X-Content-Type-Options: nosniff
+   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+   10 bytes 0123456789
+== media bytes=5-99: HTTP/1.1 206 Partial Content
+   Content-Type: image/svg+xml
+   Content-Range: bytes 5-9/10
+   Accept-Ranges: bytes
+   X-Content-Type-Options: nosniff
+   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+   5 bytes 56789
+== media bytes=10-: HTTP/1.1 416 Range Not Satisfiable
+   Content-Type: text/plain; charset=utf-8
+   Content-Range: bytes */10
+   21 bytes Range Not Satisfiable
+== media bytes=4-2: HTTP/1.1 416 Range Not Satisfiable
+   Content-Type: text/plain; charset=utf-8
+   Content-Range: bytes */10
+   21 bytes Range Not Satisfiable
+== media bytes=x-9: HTTP/1.1 416 Range Not Satisfiable
+   Content-Type: text/plain; charset=utf-8
+   Content-Range: bytes */10
+   21 bytes Range Not Satisfiable
+== media bytes=1-2,4-5: HTTP/1.1 200 OK
+   Content-Type: image/svg+xml
+   Accept-Ranges: bytes
+   X-Content-Type-Options: nosniff
+   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+   10 bytes 0123456789
+== media bytes=99999999999999999999-: HTTP/1.1 416 Range Not Satisfiable
+   Content-Type: text/plain; charset=utf-8
+   Content-Range: bytes */10
+   21 bytes Range Not Satisfiable
+== another file: HTTP/1.1 404 Not Found
+   Content-Type: text/plain; charset=utf-8
+   13 bytes
+== media : HTTP/1.1 404 Not Found
+   Content-Type: text/plain; charset=utf-8
+   13 bytes 404 Not Found

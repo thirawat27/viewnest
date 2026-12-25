@@ -1,0 +1,68 @@
+viewnest: http://localhost:18418/
+== the page: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Values' data-theme='light' data-refresh='0' data-width='760'></div>
++ <label class='vn-field'><span>Guests</span><input type='number' id='vn1' data-id='n:Guests' data-k='set' data-late='1' min='1' max='12' step='0.5' value='2'></label>
++ <label class='vn-field'><span>Any</span><input type='number' id='vn2' data-id='n:Any' data-k='set' data-late='1' step='any' value='0'></label>
++ <label class='vn-check vn-switch'><input type='checkbox' role='switch' id='vn3' data-id='w:Sound' data-k='set'><span>Sound</span></label>
++ <fieldset class='vn-radio vn-many' data-id='m:On' data-k='many' data-t='multi' id='vn4'><legend>On</legend><label><input type='checkbox' value='1' checked><span>Coffee</span></label><label><input type='checkbox' value='2'><span>Tea</span></label><label><input type='checkbox' value='3' checked><span>Cocoa</span></label></fieldset>
++ <div class='vn-tags' data-id='z:Tags' data-k='many' data-t='tags'><span id='vn5-l'>Tags</span><div><ul><li data-tag='red'>red<button type='button' data-rm='1' data-w='remove'>&#215;</button></li><li data-tag='blue'>blue<button type='button' data-rm='1' data-w='remove'>&#215;</button></li></ul><input type='text' maxlength='100' id='vn5' aria-labelledby='vn5-l'></div></div>
++ <fieldset class='vn-radio vn-rate' id='vn6'><legend>Stars</legend><div><label><input type='radio' name='vn6' id='vn6-1' value='1' aria-label='1' data-id='y:Stars' data-k='set'>&#9733;</label><label><input type='radio' name='vn6' id='vn6-2' value='2' aria-label='2' data-id='y:Stars' data-k='set'>&#9733;</label><label><input type='radio' name='vn6' id='vn6-3' value='3' aria-label='3' data-id='y:Stars' data-k='set'>&#9733;</label></div></fieldset>
++ <div class='vn-two' role='group' aria-labelledby='vn7-l' data-id='h:Price' data-k='many' data-t='range'><span id='vn7-l'>Price <output>20 - 80</output></span><div><input type='range' id='vn7-1' data-w='low' min='0' max='100' step='5' value='20'><input type='range' id='vn7-2' data-w='high' min='0' max='100' step='5' value='80'></div></div>
++ <div class='vn-tabs' role='tablist'><button type='button' role='tab' data-id='a:One|Two' data-k='pick' data-v='1' aria-selected='true'>One</button><button type='button' role='tab' data-id='a:One|Two' data-k='pick' data-v='2' aria-selected='false' tabindex='-1'>Two</button></div>
++ <nav class='vn-pager' data-w='pages'><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='6' data-w='prev'>&lt;</button><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='1'>1</button><span>...</span><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='5'>5</button><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='6'>6</button><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='7' aria-current='page'>7</button><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='8'>8</button><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='9'>9</button><span>...</span><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='20'>20</button><button type='button' class='vn-btn' data-id='p:pager' data-k='pick' data-v='8' data-w='next'>&gt;</button></nav>
++ <ul class='vn-list vn-tree' role='tree' id='vn8' data-id='e:tree' data-k='row' data-shut='1'><li role='treeitem' aria-level='1' style='padding-left:12px' data-row='1'><i class='vn-fold'></i>Drinks</li><li role='treeitem' aria-level='2' style='padding-left:32px' data-row='2'><i class='vn-fold'></i>Tea</li><li role='treeitem' aria-level='3' style='padding-left:52px' data-row='3'><i class='vn-fold'></i>Far too deep</li><li role='treeitem' aria-level='1' style='padding-left:12px' data-row='4'><i class='vn-fold'></i>Cakes</li></ul>
++ <div class='vn-chat'><div class='vn-log' role='log' tabindex='0' aria-label='Message'><div><b>Ann</b>Hi &lt;b&gt;</div><div class='vn-me'><b>Bo</b>สวัสดี</div></div><div class='vn-say'><input type='text' autocomplete='off' aria-label='Message' placeholder='Message' id='vn9' data-id='q:Message' data-k='say'><button type='button' class='vn-btn vn-primary' data-k='said' data-wt='send'>Send</button></div></div>
++ <span hidden data-id='k:shift+ctrl+s' data-keys='ctrl+shift+s'></span>
++ <button class='vn-btn vn-danger' id='vn10' data-id='b:Clear' data-k='click' data-ask='Really &#39;all&#39;?'>Clear</button>
++ <button class='vn-btn' id='vn11' data-id='b:Off' data-k='click' disabled>Off</button>
++ <label class='vn-field'><span>Fixed</span><input type='text' id='vn12' data-id='i:Fixed' data-k='set' value='as it is' disabled></label>
+[ 7.5  0  0  1,3 red|blue 0 20,80 1  7  0 ]
+n:Guests set 7.5: HTTP/1.1 200 OK
+[ 12  0  0  1,3 red|blue 0 20,80 1  7  0 ]
+[enter]
+n:Guests enter 99: HTTP/1.1 200 OK
+n:Guests set many: HTTP/1.1 200 OK
+[ 12 -.0000001  0  1,3 red|blue 0 20,80 1  7  0 ]
+n:Any set -1e-7: HTTP/1.1 200 OK
+n:Any set &H11111111111111111: HTTP/1.1 200 OK
+[ 12 -.0000001 -1  1,3 red|blue 0 20,80 1  7  0 ]
+w:Sound set 1: HTTP/1.1 200 OK
+[ 12 -.0000001 -1  2,3 red|blue 0 20,80 1  7  0 ]
+m:On set 2,3,3,7,x: HTTP/1.1 200 OK
+[ 12 -.0000001 -1   red|blue 0 20,80 1  7  0 ]
+m:On set : HTTP/1.1 200 OK
+[ 12 -.0000001 -1   a|b|c d 0 20,80 1  7  0 ]
+z:Tags set  a |b||a|c
+d: HTTP/1.1 200 OK
+[ 12 -.0000001 -1   a|b|c d 3 20,80 1  7  0 ]
+y:Stars set 3: HTTP/1.1 200 OK
+y:Stars set 4: HTTP/1.1 200 OK
+[ 12 -.0000001 -1   a|b|c d 3 30,90 1  7  0 ]
+h:Price set 90,30: HTTP/1.1 200 OK
+[ 12 -.0000001 -1   a|b|c d 3 0,100 1  7  0 ]
+h:Price set -5,1000: HTTP/1.1 200 OK
+h:Price set 5: HTTP/1.1 200 OK
+[ 12 -.0000001 -1   a|b|c d 3 0,100 2  7  0 ]
+a:One|Two set 2: HTTP/1.1 200 OK
+[ 12 -.0000001 -1   a|b|c d 3 0,100 1  7  0 ]
+a:One|Two set 0: HTTP/1.1 200 OK
+[ 12 -.0000001 -1   a|b|c d 3 0,100 1  20  0 ]
+p:pager set 20: HTTP/1.1 200 OK
+p:pager set 21: HTTP/1.1 200 OK
+[ 12 -.0000001 -1   a|b|c d 3 0,100 1  20  3 ]
+e:tree set 3: HTTP/1.1 200 OK
+[said Hello ไทย]
+q:Message say Hello ไทย: HTTP/1.1 200 OK
+q:Message say   : HTTP/1.1 200 OK
+[keys]
+k:shift+ctrl+s click : HTTP/1.1 200 OK
+[clear]
+b:Clear click : HTTP/1.1 200 OK
+[like 3]
+x:like set 3: HTTP/1.1 200 OK
+b:Off click : HTTP/1.1 200 OK
+i:Fixed set changed: HTTP/1.1 200 OK
+[said not UTF-8: ?? ?]
+bytes that are not UTF-8: HTTP/1.1 200 OK
+off: as it is
+ 0 -1  20  80  0  0 

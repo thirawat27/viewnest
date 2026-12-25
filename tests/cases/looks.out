@@ -1,0 +1,40 @@
+viewnest: http://localhost:18425/
+== the page: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Looks' data-theme='auto' data-refresh='0' data-width='760' data-lang='th'></div>
++ <style data-key='css'>:root{--accent:#fff;--accent-fg:#111}[data-theme=dark]{--accent:#123456;--accent-fg:#fff}:root{--bg:teal}[data-theme=dark]{--bg:teal}p{color:red}<\/style><b></style>
++ <aside class='vn-side' data-key='side'>
++ <p>side</p>
++ </aside>
++ <div class='vn-grid' style='grid-template-columns:repeat(auto-fit,minmax(min(100%,max(300px,(100% - 12px)/2)),1fr))'>
++ <div class='vn-metric'><span>Sales</span><b>1,200</b><small class='vn-ok'>+5%</small></div>
++ <div class='vn-metric'><span>Costs</span><b>&lt;900&gt;</b><small class='vn-error'>-5%</small></div>
++ <div class='vn-metric'><span>Same</span><b>0</b><small>as before</small></div>
++ </div>
++ <details class='vn-details' data-key='d:More &#39;1&#39;' open name='g'><summary>More &#39;1&#39;</summary>
++ <p>inside</p>
++ </details>
++ <details class='vn-details' data-key='d:Closed'><summary>Closed</summary>
++ </details>
++ <span class='vn-badge vn-info'>&lt;new&gt;</span>
++ <span class='vn-badge vn-ok'>ok</span>
++ <span class='vn-badge vn-info'>odd</span>
++ <ol class='vn-steps'><li class='vn-past'><b>&#10003;</b>One</li><li aria-current='step'><b>2</b>Two</li><li><b>3</b>Three</li></ol>
++ <span class='vn-avatar' role='img' aria-label='ann lee smith'>AL</span>
++ <span class='vn-avatar' role='img' aria-label='เอก ไชยา'>อช</span>
++ <span class='vn-avatar' role='img' aria-label=''></span>
++ <span class='vn-avatar' role='img' aria-label='Élan'>É</span>
++ <div class='vn-code'><pre tabindex='0'><code class='language-ba&#39;sic'>a &lt; b
++   c</code></pre><button type='button' class='vn-btn' data-copy data-wt='copy'>Copy</button></div>
++ <div class='vn-md'><h1>T</h1>
++ <p>&lt;script&gt;x&lt;/script&gt; [l](javascript:x)</p>
++ </div>
++ <button type='button' class='vn-btn' data-key='copyvn1' data-copy='&#39;quoted&#39; ไทย'>Copy</button>
++ <div class='vn-spin' role='status'><i></i>Wait</div>
++ <div class='vn-spin' role='status'><i></i></div>
++ <div class='vn-bones' aria-hidden='true'><i></i><i></i></div>
++ <label class='vn-field'><span>Tiny <output>0.0000001</output></span><input type='range' id='vn2' data-id='l:Tiny' data-k='set' min='0' max='1' step='0.0000001' value='0.0000001'></label>
++ <label class='vn-field'><span>Tenths <output>8.3</output></span><input type='range' id='vn3' data-id='l:Tenths' data-k='set' min='0' max='10' step='0.1' value='8.3'></label>
++ <label class='vn-field'><span>Text</span><textarea rows='4' id='vn4' data-id='t:Text' data-k='set'>
++ after an empty line</textarea></label>
+lang: <html lang='th' data-theme='auto'><h
+script: <script>document.title='<\/script>'</script></body></html>

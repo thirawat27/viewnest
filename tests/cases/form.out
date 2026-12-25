@@ -1,0 +1,56 @@
+viewnest: http://localhost:18422/
+== the page: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Form' data-theme='light' data-refresh='0' data-width='760'></div>
++ <dialog class='vn-modal' data-id='o:Edit &lt;it&gt;' aria-label='Edit &lt;it&gt;'><h3>Edit &lt;it&gt;</h3>
++ <form novalidate class='vn-form' autocomplete='on'>
++ <div class='vn-with'><label class='vn-field'><span>E-mail</span><input type='email' id='vn1' data-id='i:E-mail' data-k='set' value='' placeholder='you@example.com' required list='vn1-s' aria-describedby='vn1-d'></label><div id='vn1-d'><p class='vn-hint'>We do not share it</p></div><datalist id='vn1-s'><option value='ann@example.com'></option><option value='bo@example.com'></option></datalist></div>
++ <label class='vn-check'><input type='checkbox' id='vn2' data-id='c:Agree' data-k='set'><span>Agree</span></label>
++ <label class='vn-field'><span>Sort</span><select id='vn3' data-id='s:Sort' data-k='set'><option value='1' selected>New</option><option value='2'>Old</option></select></label>
++ <div class='vn-tags' data-id='z:Tags' data-k='many' data-t='tags'><span id='vn4-l'>Tags</span><div><ul></ul><input type='text' maxlength='100' id='vn4' aria-labelledby='vn4-l'></div></div>
++ <label class='vn-field'><span>Fixed</span><input type='text' id='vn5' data-id='i:Fixed' data-k='set' value='same' disabled></label>
++ <label class='vn-field'><span>Note</span><textarea rows='4' id='vn6' data-id='t:Note' data-k='set'></textarea></label>
++ <button type='submit' class='vn-btn vn-primary' id='vn7' data-id='u:Save' data-k='submit'>Save</button>
++ </form>
++ <button type='button' class='vn-x' data-id='o:Edit &lt;it&gt;' data-k='click' data-w='close'>&#215;</button></dialog>
+[mail=Bo & co ok=-1  sort= 2  tags=a|b fixed=same note=
+x=1]-1-1-1-1-1
+== a wrong address: HTTP/1.1 200 OK
++ <div class='vn-with'><label class='vn-field'><span>E-mail</span><input type='email' id='vn1' data-id='i:E-mail' data-k='set' value='Bo &amp; co' placeholder='you@example.com' required list='vn1-s' aria-invalid='true' aria-describedby='vn1-d'></label><div id='vn1-d'><p class='vn-err'>Not an e-mail address</p><p class='vn-hint'>We do not share it</p></div><datalist id='vn1-s'><option value='ann@example.com'></option><option value='bo@example.com'></option></datalist></div>
++ <label class='vn-check'><input type='checkbox' id='vn2' data-id='c:Agree' data-k='set' checked><span>Agree</span></label>
++ <label class='vn-field'><span>Sort</span><select id='vn3' data-id='s:Sort' data-k='set'><option value='1'>New</option><option value='2' selected>Old</option></select></label>
++ <div class='vn-tags' data-id='z:Tags' data-k='many' data-t='tags'><span id='vn4-l'>Tags</span><div><ul><li data-tag='a'>a<button type='button' data-rm='1' data-w='remove'>&#215;</button></li><li data-tag='b'>b<button type='button' data-rm='1' data-w='remove'>&#215;</button></li></ul><input type='text' maxlength='100' id='vn4' aria-labelledby='vn4-l'></div></div>
++ <label class='vn-field'><span>Note</span><textarea rows='4' id='vn6' data-id='t:Note' data-k='set'>
++ x=1</textarea></label>
+[mail=bo@example.com ok= 0  sort= 2  tags= fixed=same note=]-1-1 0-1-1
+== a right one: HTTP/1.1 200 OK
++ <button class='vn-btn' id='vn1' data-id='b:Open' data-k='click'>Open</button>
+== sent again, closed: HTTP/1.1 200 OK
+== open: HTTP/1.1 200 OK
++ <dialog class='vn-modal' data-id='o:Edit &lt;it&gt;' aria-label='Edit &lt;it&gt;'><h3>Edit &lt;it&gt;</h3>
++ <form novalidate class='vn-form' autocomplete='on'>
++ <div class='vn-with'><label class='vn-field'><span>E-mail</span><input type='email' id='vn1' data-id='i:E-mail' data-k='set' value='bo@example.com' placeholder='you@example.com' required list='vn1-s' aria-describedby='vn1-d'></label><div id='vn1-d'><p class='vn-hint'>We do not share it</p></div><datalist id='vn1-s'><option value='ann@example.com'></option><option value='bo@example.com'></option></datalist></div>
++ <label class='vn-check'><input type='checkbox' id='vn2' data-id='c:Agree' data-k='set'><span>Agree</span></label>
++ <label class='vn-field'><span>Sort</span><select id='vn3' data-id='s:Sort' data-k='set'><option value='1'>New</option><option value='2' selected>Old</option></select></label>
++ <div class='vn-tags' data-id='z:Tags' data-k='many' data-t='tags'><span id='vn4-l'>Tags</span><div><ul></ul><input type='text' maxlength='100' id='vn4' aria-labelledby='vn4-l'></div></div>
++ <label class='vn-field'><span>Fixed</span><input type='text' id='vn5' data-id='i:Fixed' data-k='set' value='same' disabled></label>
++ <label class='vn-field'><span>Note</span><textarea rows='4' id='vn6' data-id='t:Note' data-k='set'></textarea></label>
++ <button type='submit' class='vn-btn vn-primary' id='vn7' data-id='u:Save' data-k='submit'>Save</button>
++ </form>
++ <button type='button' class='vn-x' data-id='o:Edit &lt;it&gt;' data-k='click' data-w='close'>&#215;</button></dialog>
+[mail=bo@example.com ok= 0  sort= 2  tags= fixed=same note=] 0 0 0 0 0
+== no fields: HTTP/1.1 200 OK
++ <button class='vn-btn' id='vn1' data-id='b:Open' data-k='click'>Open</button>
+== open: HTTP/1.1 200 OK
++ <dialog class='vn-modal' data-id='o:Edit &lt;it&gt;' aria-label='Edit &lt;it&gt;'><h3>Edit &lt;it&gt;</h3>
++ <form novalidate class='vn-form' autocomplete='on'>
++ <div class='vn-with'><label class='vn-field'><span>E-mail</span><input type='email' id='vn1' data-id='i:E-mail' data-k='set' value='bo@example.com' placeholder='you@example.com' required list='vn1-s' aria-describedby='vn1-d'></label><div id='vn1-d'><p class='vn-hint'>We do not share it</p></div><datalist id='vn1-s'><option value='ann@example.com'></option><option value='bo@example.com'></option></datalist></div>
++ <label class='vn-check'><input type='checkbox' id='vn2' data-id='c:Agree' data-k='set'><span>Agree</span></label>
++ <label class='vn-field'><span>Sort</span><select id='vn3' data-id='s:Sort' data-k='set'><option value='1'>New</option><option value='2' selected>Old</option></select></label>
++ <div class='vn-tags' data-id='z:Tags' data-k='many' data-t='tags'><span id='vn4-l'>Tags</span><div><ul></ul><input type='text' maxlength='100' id='vn4' aria-labelledby='vn4-l'></div></div>
++ <label class='vn-field'><span>Fixed</span><input type='text' id='vn5' data-id='i:Fixed' data-k='set' value='same' disabled></label>
++ <label class='vn-field'><span>Note</span><textarea rows='4' id='vn6' data-id='t:Note' data-k='set'></textarea></label>
++ <button type='submit' class='vn-btn vn-primary' id='vn7' data-id='u:Save' data-k='submit'>Save</button>
++ </form>
++ <button type='button' class='vn-x' data-id='o:Edit &lt;it&gt;' data-k='click' data-w='close'>&#215;</button></dialog>
+== Escape: HTTP/1.1 200 OK
++ <button class='vn-btn' id='vn1' data-id='b:Open' data-k='click'>Open</button>

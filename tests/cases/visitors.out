@@ -1,0 +1,25 @@
+viewnest: http://localhost:18420/
+cookie before: none
+two pages that show the same, turns that draw: 2 
+  page 1 count 1 for nobody at /
+  page 2 count 1 for nobody at /
+and one with another address: 3 
+  page 1 count 2 for nobody at /
+  page 2 count 2 for nobody at /
+  page 3 count 2 for nobody at /other
+two visitors: 22  22 -1  ; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000
+ann again: no new cookie
+a cookie that is not ours: a new one
+the pages show:
+  page 4 count 2 for Ann อ้อม! at /
+  page 5 count 2 for Bob! at /
+a click of ann: 6 turns
+  page 4 count 3 for Ann อ้อม! at /
+  page 5 count 3 for Bob! at /
+ann clears hers:
+  page 4 count 3 for cleared! at /
+  page 5 count 3 for Bob! at /
+ann has gone:
+  page 5 count 3 for Bob! at /
+  page 5 count 4 for Bob! at /
+pages: 4 

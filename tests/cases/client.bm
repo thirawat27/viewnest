@@ -64,3 +64,29 @@ SUB ShowAnswer (what AS STRING)
     LOOP
     tcPrev = b
 END SUB
+
+' Any request: headers are lines that end with CRLF ("" for none).
+SUB AskWith (verb AS STRING, path AS STRING, headers AS STRING, body AS STRING)
+    DIM crlf AS STRING
+    crlf = CHR$(13) + CHR$(10)
+    Send verb + " " + path + " HTTP/1.1" + crlf + "Host: test" + crlf + headers + "Content-Length: " + LTRIM$(STR$(LEN(body))) + crlf + crlf + body
+END SUB
+
+' An event of a page at address, by the visitor who ("" for nobody).
+SUB AskFrom (address AS STRING, who AS STRING, id AS STRING, kind AS STRING, value AS STRING)
+    DIM h AS STRING
+    h = "Content-Type: application/x-www-form-urlencoded" + CHR$(13) + CHR$(10)
+    IF who <> "" THEN h = h + "Cookie: vn_visitor=" + who + CHR$(13) + CHR$(10)
+    AskWith "POST", "/_vn/event", h, "e=" + UrlEncode(id) + "&k=" + kind + "&v=" + UrlEncode(value) + "&g=" + UrlEncode(address)
+END SUB
+
+' A header of the answer, "" when it is not there.
+FUNCTION AnswerHeader$ (header AS STRING)
+    DIM p AS LONG, crlf AS STRING
+    crlf = CHR$(13) + CHR$(10)
+    AnswerHeader$ = ""
+    p = INSTR(LCASE$(tcGot), crlf + LCASE$(header) + ": ")
+    IF p = 0 OR p > INSTR(tcGot, crlf + crlf) THEN EXIT FUNCTION
+    p = p + LEN(header) + 4
+    AnswerHeader$ = MID$(tcGot, p, INSTR(p, tcGot, crlf) - p)
+END FUNCTION

@@ -1,0 +1,63 @@
+viewnest: http://localhost:18419/
+== /: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Pages' data-theme='light' data-refresh='0' data-width='760'></div>
++ <p>at /</p>
++ <nav class='vn-nav' data-key='nav'><a data-go href='/' aria-current='page'>Home</a><a data-go href='/orders'>Orders</a><a data-go href='/ร้าน'>ร้าน</a></nav>
+== /orders?page=2&q=a%26b+c: HTTP/1.1 200 OK
++ <p>at /orders</p>
++ <nav class='vn-nav' data-key='nav'><a data-go href='/'>Home</a><a data-go href='/orders' aria-current='page'>Orders</a><a data-go href='/ร้าน'>ร้าน</a></nav>
++ <p>page 2 of a&amp;b c</p>
++ <button class='vn-btn' id='vn1' data-id='b:First' data-k='click'>First</button>
++ <button class='vn-btn' id='vn2' data-id='b:Away' data-k='click'>Away</button>
++ <button class='vn-btn' id='vn3' data-id='b:Script' data-k='click'>Script</button>
+== /orders/: HTTP/1.1 200 OK
++ <p>page none of </p>
+== /orders/7/%3Cb%3E: HTTP/1.1 200 OK
++ <p>at /orders/7/&lt;b&gt;</p>
++ <nav class='vn-nav' data-key='nav'><a data-go href='/'>Home</a><a data-go href='/orders'>Orders</a><a data-go href='/ร้าน'>ร้าน</a></nav>
++ <nav class='vn-crumbs' aria-label='Breadcrumb'><ol><li><a data-go href='/'>Home</a></li><li><a data-go href='/orders'>Orders</a></li><li aria-current='page'>No. 7</li></ol></nav>
++ <p>&lt;b&gt;</p>
++ <p><a data-go href='/orders'>In the view</a></p>
++ <p><a href='https://example.com/' target='_blank' rel='noopener'>Outside</a></p>
++ <p><a href='#' target='_blank' rel='noopener'>Bad</a></p>
++ <p><a href='#' target='_blank' rel='noopener'>Worse</a></p>
+== /%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99: HTTP/1.1 200 OK
++ <p>at /ร้าน</p>
++ <nav class='vn-nav' data-key='nav'><a data-go href='/'>Home</a><a data-go href='/orders'>Orders</a><a data-go href='/ร้าน' aria-current='page'>ร้าน</a></nav>
++ <p>ร้าน</p>
+[other request /orders/7]
+== /orders/7: HTTP/1.1 404 Not Found
++ 404 Not Found
+[other request /orders/7/a/b]
+== /orders/7/a/b: HTTP/1.1 404 Not Found
+[other request /orders//a]
+== /orders//a: HTTP/1.1 404 Not Found
+[other request /api]
+== /api: HTTP/1.1 200 OK
++ api .
+== click b:First at /orders: HTTP/1.1 200 OK
++ <div id='vn-meta' hidden data-title='Pages' data-theme='light' data-refresh='0' data-width='760'></div>
++ <p>at /orders</p>
++ <nav class='vn-nav' data-key='nav'><a data-go href='/'>Home</a><a data-go href='/orders' aria-current='page'>Orders</a><a data-go href='/ร้าน'>ร้าน</a></nav>
++ <p>page none of </p>
++ <button class='vn-btn' id='vn1' data-id='b:First' data-k='click'>First</button>
++ <button class='vn-btn' id='vn2' data-id='b:Away' data-k='click'>Away</button>
++ <button class='vn-btn' id='vn3' data-id='b:Script' data-k='click'>Script</button>
++ <i class='vn-do' hidden data-do='go' data-v='/orders/1/items'></i>
+== click b:Away at /orders: HTTP/1.1 200 OK
++ <i class='vn-do' hidden data-do='load' data-v='/logout'></i>
+== click b:Script at /orders: HTTP/1.1 200 OK
+== click b:First at /nowhere: HTTP/1.1 200 OK
++ <p>at /</p>
++ <nav class='vn-nav' data-key='nav'><a data-go href='/' aria-current='page'>Home</a><a data-go href='/orders'>Orders</a><a data-go href='/ร้าน'>ร้าน</a></nav>
+== go: HTTP/1.1 200 OK
++ <p>at /orders</p>
++ <nav class='vn-nav' data-key='nav'><a data-go href='/'>Home</a><a data-go href='/orders' aria-current='page'>Orders</a><a data-go href='/ร้าน'>ร้าน</a></nav>
++ <p>page 5 of </p>
++ <button class='vn-btn' id='vn1' data-id='b:First' data-k='click'>First</button>
++ <button class='vn-btn' id='vn2' data-id='b:Away' data-k='click'>Away</button>
++ <button class='vn-btn' id='vn3' data-id='b:Script' data-k='click'>Script</button>
+== HEAD: HTTP/1.1 200 OK
+[other request /orders]
+== POST to a page: HTTP/1.1 404 Not Found
++ 404 Not Found

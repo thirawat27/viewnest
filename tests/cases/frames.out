@@ -1,0 +1,25 @@
+viewnest: http://localhost:18427/
+
+the page
+  ok    the page > a frame is a table
+  ok    the page > only some columns
+  ok    the page > columns as a chart
+  ok    the page > a missing number is 0
+  ok    the page > a chart of dataframe
+  ok    the page > a QR code
+  ok    the page > too much for a QR code
+  ok    the page > a barcode
+  ok    the page > no barcode
+
+events
+  ok    events > a text
+  ok    events > a number
+  ok    events > a missing number
+  ok    events > not a number
+  ok    events > nothing for a number
+  ok    events > a column that is not edited
+  ok    events > a row that is not there
+  ok    events > a chosen row
+  ok    events > a column of some
+
+18 tests: 18 passed (25 checks)
